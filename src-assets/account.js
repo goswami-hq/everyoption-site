@@ -376,7 +376,7 @@
       var yes = el("input", { type: "radio", name: "ir", value: "yes", id: "s-ir-yes" });
       var no = el("input", { type: "radio", name: "ir", value: "no", id: "s-ir-no" });
       // ai-hq job platform-launch-0019 (his list item 2): the question stays first, under the name; its error shows at the
-      // question and focus stays on it (the top line used to take the focus and scroll the page away).
+      // question, the question scrolls into view and focus stays on it (the top line used to take the focus and scroll away).
       var whyIr = el("p", { "class": "err small", id: "why-ir" });
       yes.setAttribute("aria-describedby", "why-ir"); no.setAttribute("aria-describedby", "why-ir");
       var q = el("fieldset", { id: "s-ir" }, [el("legend", { text: "Are you an interventional radiologist?" }),
@@ -409,7 +409,7 @@
         ev.preventDefault();
         var addr = email.value.trim();
         why.textContent = "";
-        if (!stated()) { hush(); q.setAttribute("aria-invalid", "true"); whyIr.textContent = "Please answer yes or no."; yes.focus(); return; }
+        if (!stated()) { hush(); q.setAttribute("aria-invalid", "true"); whyIr.textContent = "Please answer yes or no."; q.scrollIntoView({ block: "center" }); yes.focus({ preventScroll: true }); return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr)) { email.setAttribute("aria-invalid", "true"); email.focus(); return say("Please check your email address.", "err"); }
         email.removeAttribute("aria-invalid");
         if (!agree.checked) { why.textContent = "Please tick this box to continue."; agree.setAttribute("aria-invalid", "true"); agree.focus(); return; }
@@ -429,7 +429,10 @@
         });
       });
       view([panel("signup", "Make your account", [who, s])], null);
-      yes.focus();
+      // Walkthrough 2026-11-29 rerun: opened from lower down the page (the NPI form), the question sat above the screen
+      // with only its Yes and No showing; the panel now opens at its top, so the name and the question show first.
+      var sp = document.getElementById("signup"); if (sp && sp.scrollIntoView) sp.scrollIntoView({ block: "start" });
+      yes.focus({ preventScroll: true });
     });
   }
 

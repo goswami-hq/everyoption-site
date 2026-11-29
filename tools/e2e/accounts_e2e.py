@@ -601,11 +601,17 @@ def wording_0019(b, label, base, vp):
     MAX, OLA, NED = "1999000171", "1999000197", "1999000189"
     # item 2: the question comes first; its error shows at the question and focus stays there
     ctx = b.new_context(viewport=vp); pg = ctx.new_page(); watch(pg, label + "-w19")
-    pg.goto(f"{base}/account/?npi={MAX}"); pg.wait_for_selector("#s-who")
+    pg.goto(f"{base}/account/"); pg.click("#go-start"); pg.click("#f-by-npi"); pg.fill("#f-npi", MAX)
+    pg.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+    pg.click("#npi-form button[type=submit]"); pg.wait_for_selector("#s-who"); pg.wait_for_timeout(150)
+    lg = pg.evaluate("() => { const r = document.querySelector('#s-ir legend').getBoundingClientRect(), n = document.querySelector('#s-who').getBoundingClientRect(); return { legend: Math.round(r.top), name: Math.round(n.top), h: innerHeight, focus: document.activeElement.id }; }")
+    check(f"{label}: w19: opened from the NPI form low on the page, the name and the question show first, focus on Yes",
+          0 <= lg["name"] < lg["legend"] < lg["h"] - 40 and lg["focus"] == "s-ir-yes", lg)
     check(f"{label}: w19: the IR question comes before the email",
           pg.evaluate("(document.getElementById('s-ir').compareDocumentPosition(document.getElementById('s-email')) & 4) !== 0"))
-    pg.fill("#s-email", "max@home.example"); pg.check("#s-agree"); clear(pg); pg.click("#s-send")
-    wait_js(pg, "document.getElementById('why-ir').textContent.length > 0")
+    pg.fill("#s-email", "max@home.example"); pg.check("#s-agree"); clear(pg)
+    pg.evaluate("scrollTo(0, document.documentElement.scrollHeight)"); pg.click("#s-send")
+    wait_js(pg, "document.getElementById('why-ir').textContent.length > 0"); pg.wait_for_timeout(150)
     st = pg.evaluate("""() => { const q = document.getElementById('s-ir').getBoundingClientRect(); return { why: document.getElementById('why-ir').textContent,
       focus: document.activeElement.id, invalid: document.getElementById('s-ir').getAttribute('aria-invalid'), top: Math.round(q.top),
       bottom: Math.round(q.bottom), h: innerHeight, status: document.getElementById('acct-status').textContent }; }""")
