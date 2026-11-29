@@ -123,7 +123,11 @@ async function toRequest(req, url) {
   // many made-up doctors can sign up under the 3-an-hour limit per connection. Cloudflare sets the real header.
   const testIp = /^(203\.0\.113|198\.51\.100|192\.0\.2)\.\d{1,3}$/.test(String(req.headers["x-test-ip"] || "")) ? req.headers["x-test-ip"] : "";
   headers.delete("x-test-ip");
-  headers.set("CF-Connecting-IP", testIp || req.socket.remoteAddress || "127.0.0.1");
+  // ai-hq job platform-launch-0018: with --walkthrough-code each browser window (its own cookie jar) counts as its own
+  // connection, so parallel model patients do not share the per-connection limits; each still meets them alone.
+  const wt = WCODE && /(?:^|;\s*)eo_wt=([0-9a-f]{6})(?:;|$)/.exec(String(req.headers.cookie || ""));
+  const wtIp = wt ? `10.${parseInt(wt[1].slice(0, 2), 16)}.${parseInt(wt[1].slice(2, 4), 16)}.${parseInt(wt[1].slice(4), 16)}` : "";
+  headers.set("CF-Connecting-IP", testIp || wtIp || req.socket.remoteAddress || "127.0.0.1");
   return new Request(url, { method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks) });
 }
 async function send(res, r) {
@@ -140,6 +144,8 @@ const tapDb = { taps: [], hits: new Map(),
 http.createServer(async (req, res) => {
   // A path such as "//" is not a valid relative URL; read it as a path, so one odd request cannot stop the server.
   const url = new URL(req.url.replace(/^\/+/, "/"), origin);
+  const wtNew = WCODE && !/(?:^|;\s*)eo_wt=[0-9a-f]{6}(?:;|$)/.test(String(req.headers.cookie || "")) ? `eo_wt=${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0")}; Path=/; SameSite=Lax` : "";
+  if (wtNew) { req.headers.cookie = (req.headers.cookie ? req.headers.cookie + "; " : "") + wtNew.split(";")[0]; res.setHeader("Set-Cookie", wtNew); }
   // site/_redirects, exact paths only (all this site uses). The query string is kept, as the site expects of Cloudflare
   // (not proven live: the dev site is behind Access; check /claim/?npi=... there).
   const hop = REDIRECTS.get(url.pathname);
@@ -185,7 +191,7 @@ http.createServer(async (req, res) => {
   if (WCODE && url.pathname === "/__signed-in") {
     const t = url.searchParams.get("t") || "";
     if (!/^[0-9a-f]{64}$/.test(t)) { res.writeHead(400); res.end(); return; }
-    res.writeHead(302, { "Set-Cookie": `eo_session=${t}; Path=/api/account; HttpOnly; Secure; SameSite=Strict; Max-Age=7200`, Location: "/account/" });
+    res.writeHead(302, { "Set-Cookie": [`eo_session=${t}; Path=/api/account; HttpOnly; Secure; SameSite=Strict; Max-Age=7200`, ...(wtNew ? [wtNew] : [])], Location: "/account/" });
     res.end(); return;
   }
   if (url.pathname.startsWith("/api/account/")) return send(res, await handle(await toRequest(req, url), { backend, origin, ...(seeded ? { now: seeded.env.now } : {}) }));

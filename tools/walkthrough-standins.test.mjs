@@ -53,3 +53,18 @@ test("without --walkthrough-code the stand-ins are off and the code is not accep
     assert.equal((await post(port, "code", { challenge: s.challenge, code: "246810" })).status, 400);
   } finally { srv.kill(); }
 });
+
+test("with --walkthrough-code each browser window has its own per-connection limit, and still meets it", async () => {
+  const port = 8863, srv = await serve(port, ["--walkthrough-code=246810"]);
+  try {
+    const first = await fetch(`http://localhost:${port}/`);
+    assert.match(first.headers.get("set-cookie") || "", /^eo_wt=[0-9a-f]{6}; Path=\//);
+    const su = (cookie, i) => fetch(`http://localhost:${port}/api/account/signup`, { method: "POST", headers: { "Content-Type": "application/json",
+      Origin: `http://localhost:${port}`, Cookie: cookie }, body: JSON.stringify({ npi: "1999000163", email: `w${i}@example.test`, specialty: "ir", agree: true }) });
+    const a = [];
+    for (let i = 0; i < 4; i++) a.push((await su("eo_wt=0a0b0c", i)).status);
+    assert.deepEqual(a.slice(0, 3), [202, 202, 202]);
+    assert.equal(a[3], 429);                                   // the same window meets the limit
+    assert.equal((await su("eo_wt=0d0e0f", 9)).status, 202);   // another window does not share it
+  } finally { srv.kill(); }
+});
