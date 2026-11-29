@@ -285,7 +285,7 @@ def entry_and_find(b, label, base, vp):
     pg.click(".pick-row >> nth=0"); steps += 1
     pg.wait_for_selector("#s-who")
     check(f"{label}: tapping yourself fills the NPI (no NPI typed)", CARA in pg.inner_text("#s-who") and "Not on Every Option yet" in pg.inner_text("#s-who"))
-    pg.click("#s-send"); wait_status(pg, "yes or no")
+    pg.click("#s-send"); wait_js(pg, "document.getElementById('why-ir').textContent.includes('yes or no')")
     check(f"{label}: sending without the yes or no is refused plainly", pg.get_attribute("#s-ir", "aria-invalid") == "true")
     clear(pg); steps += signup_steps(pg, "cara@home.example")
     pg.wait_for_selector("#c-code"); pg.fill("#c-code", code_for(pg, base, "cara@home.example")); pg.click("#code-form button[type=submit]"); steps += 2
@@ -537,6 +537,7 @@ def flows(b, label, base, vp):
     ctx.close()
     photos(b, label, base, vp)
     invitations_0009(b, label, base, vp)
+    wording_0019(b, label, base, vp)
 
 
 def invitations_0009(b, label, base, vp):
@@ -590,6 +591,76 @@ def invitations_0009(b, label, base, vp):
     check(f"{label}: inv9: published-email invitation gives partial, Likely, no invitations", "Partial access" in pg.inner_text("#acct-level")
           and not pg.locator("#invite-create").count() and acct(pg, base, npi=IVY)["email"] == "ivy@pubtest-ir.example")
     shot(pg, f"{label}-9c-published")
+    ctx.close()
+
+
+def wording_0019(b, label, base, vp):
+    """ai-hq job platform-launch-0019 (his three walkthrough items, 2026-11-29): the photo line under the card preview at
+    partial access; the IR question's error at the question; "Sign in" in the email-in-use line, and what happens to the
+    invitation after that sign-in (it is not used; the page says so and offers the way through). Made-up people only."""
+    MAX, OLA, NED = "1999000171", "1999000197", "1999000189"
+    # item 2: the question comes first; its error shows at the question and focus stays there
+    ctx = b.new_context(viewport=vp); pg = ctx.new_page(); watch(pg, label + "-w19")
+    pg.goto(f"{base}/account/?npi={MAX}"); pg.wait_for_selector("#s-who")
+    check(f"{label}: w19: the IR question comes before the email",
+          pg.evaluate("(document.getElementById('s-ir').compareDocumentPosition(document.getElementById('s-email')) & 4) !== 0"))
+    pg.fill("#s-email", "max@home.example"); pg.check("#s-agree"); clear(pg); pg.click("#s-send")
+    wait_js(pg, "document.getElementById('why-ir').textContent.length > 0")
+    st = pg.evaluate("""() => { const q = document.getElementById('s-ir').getBoundingClientRect(); return { why: document.getElementById('why-ir').textContent,
+      focus: document.activeElement.id, invalid: document.getElementById('s-ir').getAttribute('aria-invalid'), top: Math.round(q.top),
+      bottom: Math.round(q.bottom), h: innerHeight, status: document.getElementById('acct-status').textContent }; }""")
+    check(f"{label}: w19: the IR question's error shows at the question, focus on Yes, the question in view, no top line",
+          st["why"] == "Please answer yes or no." and st["focus"] == "s-ir-yes" and st["invalid"] == "true"
+          and 0 <= st["top"] and st["bottom"] <= st["h"] and st["status"] == "", st)
+    shot(pg, f"{label}-w19-ir-error")
+    pg.check("#s-ir-yes")
+    check(f"{label}: w19: answering clears the error", pg.inner_text("#why-ir") == "" and pg.get_attribute("#s-ir", "aria-invalid") is None)
+    clear(pg); pg.click("#s-send"); pg.wait_for_selector("#c-code")
+    pg.fill("#c-code", code_for(pg, base, "max@home.example")); pg.click("#code-form button[type=submit]"); pg.wait_for_selector("#acct-level")
+    # item 1: the line under the card preview, at partial access, once a photo is saved
+    add_proc(pg, "ufe")
+    check(f"{label}: w19: no photo-saved line before a photo", pg.locator("#see-photo-saved").count() == 0)
+    pg.set_input_files("#photo", png_file(os.path.join(OUT, f"_w19-{label}.png"))); wait_status(pg, "Photo saved", 10000)
+    pg.wait_for_selector("#see-photo-saved")
+    got = pg.evaluate("() => ({ text: document.getElementById('see-photo-saved').textContent, after: document.querySelector('#see .card.preview').nextElementSibling.id, img: document.querySelectorAll('#see .card.preview img').length })")
+    check(f"{label}: w19: partial with a photo: the line under the card preview, no photo on the card",
+          got["text"] == "Your photo is saved. Patients see it once we confirm your profile." and got["after"] == "see-photo-saved" and got["img"] == 0, got)
+    pg.locator("#see").screenshot(path=os.path.join(OUT, f"{label}-w19-photo-saved.png"))
+    ctx.close()
+    # item 3: another doctor's account already uses the practice email
+    ctx = b.new_context(viewport=vp); pg = ctx.new_page(); watch(pg, label + "-w19b")
+    office = "office@partfive.example"
+    pg.goto(f"{base}/account/?npi={OLA}"); pg.wait_for_selector("#s-who"); signup_steps(pg, office); pg.wait_for_selector("#c-code")
+    pg.fill("#c-code", code_for(pg, base, office)); pg.click("#code-form button[type=submit]"); pg.wait_for_selector("#acct-level")
+    ctx.close()
+    ctx = b.new_context(viewport=vp); pg = ctx.new_page(); watch(pg, label + "-w19c")
+    r = json.loads(pg.request.get(base + f"/__invite?kind=owner&npi={NED}").text())
+    pg.goto(r["url"].replace("http://localhost:8787", base)); pg.wait_for_selector("#invite-form")
+    pg.fill("#i-email", office); pg.check("#i-agree"); clear(pg); pg.click("#invite-form button[type=submit]")
+    wait_status(pg, "already has an Every Option account")
+    link = pg.locator("#acct-status a#in-use-signin")
+    check(f"{label}: w19: the email-in-use line keeps its words and 'Sign in' is a link",
+          pg.inner_text("#acct-status") == "That email already has an Every Option account. Sign in with it, or use a different email."
+          and link.count() == 1 and link.inner_text() == "Sign in", pg.inner_text("#acct-status"))
+    shot(pg, f"{label}-w19-in-use-link")
+    link.click(); pg.wait_for_selector("#l-email")
+    check(f"{label}: w19: the link opens the sign-in box with that email filled in, focus on its button",
+          pg.input_value("#l-email") == office and pg.evaluate("document.activeElement.id") == "l-send")
+    clear(pg); pg.click("#l-send"); pg.wait_for_selector("#c-code")
+    pg.fill("#c-code", code_for(pg, base, office)); pg.click("#code-form button[type=submit]"); pg.wait_for_selector("#invite-unused")
+    inv = [x for x in store(pg, base).get("invitations", []) if x["npi"] == NED]
+    check(f"{label}: w19: after that sign-in the invitation is not used, and the page says so and what to do",
+          "The invitation was not used: it needs an email that no Every Option account uses yet." in pg.inner_text("#invite-unused")
+          and "Partsix" in pg.inner_text("#acct-head") and len(inv) == 1 and inv[0]["used_at"] is None and acct(pg, base, npi=NED) is None,
+          [pg.inner_text("#invite-unused"), inv])
+    shot(pg, f"{label}-w19-invite-unused")
+    pg.click("#invite-again"); pg.wait_for_selector("#invite-form")
+    check(f"{label}: w19: 'Sign out and open the invitation' signs out and reopens it, cursor in the email",
+          pg.evaluate("document.activeElement.id") == "i-email" and pg.locator("#invite-unused").count() == 0
+          and pg.request.get(base + "/api/account/me").status == 401)
+    accept_invite(pg, base, "ned@home.example"); pg.wait_for_selector("#acct-level")
+    check(f"{label}: w19: with a different email the same invitation then works", "Full access" in pg.inner_text("#acct-level")
+          and (acct(pg, base, npi=NED) or {}).get("email") == "ned@home.example")
     ctx.close()
 
 
