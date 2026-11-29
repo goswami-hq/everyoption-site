@@ -68,6 +68,14 @@ class Email(unittest.TestCase):
             self.assertIn(f, cmd)
         self.assertEqual(cmd[cmd.index("--tools") + 1], ""); self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "")
 
+    def test_missing_account_list_stops(self):
+        with self.assertRaises(SystemExit):
+            run.load_account_emails("/nonexistent/accounts.md")
+
+    def test_bad_addresses(self):
+        self.assertEqual(run.bad_addresses("x errors@everyoptionmd.com a@example.test"), [])
+        self.assertEqual(run.bad_addresses("Signed in as " + REAL), ["so...@gmail.com"])
+
     def test_load_account_emails(self):
         d = tempfile.mkdtemp(); f = os.path.join(d, "accounts.md")
         open(f, "w").write("| a.b@gmail.com | x |\n| errors@everyoptionmd.com |\n")
@@ -96,6 +104,10 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Stub
 <button id="rm" onclick="if (confirm('Remove UFE from your profile?')) document.getElementById('state').textContent = 'UFE removed'">Remove UFE</button>
 <button id="hi" onclick="alert('Saved')">Save</button>
 <p>Contact: errors@everyoptionmd.com</p>
+<div style="position:absolute;top:600px;left:20px"><label for="pick">Plan</label> <select id="pick" onchange="confirm('Switch plan?')"><option>One</option><option>Two</option></select></div>
+<button style="position:absolute;top:400px;left:20px" onclick="confirm('Delete A?') && (document.getElementById('state').textContent='A gone')">Delete</button>
+<button style="position:absolute;top:400px;left:700px" onclick="confirm('Delete B?') && (document.getElementById('state').textContent='B gone')">Delete</button>
+<button style="position:absolute;top:500px;left:20px" id="two" onclick="confirm('First?') && confirm('Second?') && (document.getElementById('state').textContent='UFE removed')">Two boxes</button>
 </main></body></html>"""
 LEAK = "<!doctype html><html lang='en'><head><title>Leak</title></head><body><main><h1>Signed in as someone.real@gmail.com</h1></main></body></html>"
 
@@ -175,6 +187,36 @@ class Live(unittest.TestCase):
         self.assertIn('A box has popped up in front of the page. It says: "Remove UFE from your profile?"', seen[1])
         self.assertNotIn("A box has popped up", seen[3])
         self.assertEqual([s["taps"] for s in steps[:6]], [1, 1, 2, 2, 3, 4])
+
+    def test_box_from_choose_is_closed_not_replayed(self):
+        sel = dict(tap_words="Plan", where="middle", down_pct=67, across_pct=5)
+        steps, _, _ = self.walk([dict(action="tap", **sel), dict(action="choose", option="Two", **sel), dict(action="tap", tap_words="Save", where="top", down_pct=12, across_pct=10), dict(action="ok"), dict(action="give_up")])
+        self.assertIn('a box popped up saying "Switch plan?" and was closed with Cancel', steps[1]["result"])
+        self.assertIn("with an OK button", steps[2]["result"])    # the Save alert, not the old box
+        self.assertNotIn("Switch plan", steps[2]["result"])
+
+    def test_same_name_buttons_never_replayed_elsewhere(self):
+        steps, _, _ = self.walk([dict(action="tap", tap_words="Delete", where="middle left", down_pct=45, across_pct=2), dict(action="ok"), dict(action="give_up")])
+        self.assertIn("popped up", steps[0]["result"])
+        self.assertTrue(steps[1]["result"].startswith("pressed OK; "), steps[1]["result"])   # same name, but same place: the one tapped
+        self.assertIn('"Delete A?"', steps[0]["result"])
+        self.assertEqual(steps[1]["box"]["message"], "Delete A?")
+
+    def test_ok_accepts_only_the_box_seen(self):
+        steps, res, _ = self.walk([dict(action="tap", tap_words="Two boxes", where="middle", down_pct=56, across_pct=3), dict(action="ok"), dict(action="give_up")])
+        self.assertIn('"First?"', steps[0]["result"])
+        self.assertIn('a box popped up saying "Second?" and was closed with Cancel', steps[1]["result"])
+        self.assertNotEqual(res["status"], "found")
+
+    def test_reply_naming_an_account_email_stops_the_run(self):
+        real = run.subprocess.run
+        run.subprocess.run = lambda *a, **k: types.SimpleNamespace(stdout='{"type":"result","result":"{\\"why\\": \\"' + REAL + '\\"}","total_cost_usd":0}', stderr="")
+        try:
+            with self.assertRaises(run.PrivacyStop) as cm:
+                run.ask_patient("sys", "hello", None, "m", ".", run.Spend(1))
+        finally:
+            run.subprocess.run = real
+        self.assertNotIn(REAL, str(cm.exception)); self.assertTrue(run.PRIVACY_STOP.is_set())
 
     def test_alert(self):
         steps, _, seen = self.walk([dict(action="tap", tap_words="Save", where="top", down_pct=12, across_pct=10), dict(action="ok"), dict(action="give_up")])

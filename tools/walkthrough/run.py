@@ -160,12 +160,18 @@ def scrub(text, made_up=FALLBACK_EMAIL):
     return text
 
 
+def bad_addresses(text):
+    return sorted({mask(m) for m in EMAIL_RE.findall(text or "") if not email_ok(m)})
+
+
 def load_account_emails(accounts_md):
     found = set()
     try:
         found |= {m.lower() for m in EMAIL_RE.findall(open(accounts_md, encoding="utf8").read())}
     except OSError:
-        print("note: no account list at", accounts_md, "; the pattern check still stops any address not on the made-up list", file=sys.stderr)
+        raise SystemExit(f"privacy check: no account list at {accounts_md}; give --accounts the mini's ops/accounts.md")
+    if not found:
+        raise SystemExit(f"privacy check: no addresses found in {accounts_md}")
     try:
         acct = (json.load(open(os.path.expanduser("~/.claude.json"))).get("oauthAccount") or {}).get("emailAddress")
         if acct:
@@ -227,6 +233,10 @@ def ask_patient(system, text, jpeg, model, cwd, spend, made_up=FALLBACK_EMAIL):
             p = subprocess.run(cmd, input=line, capture_output=True, text=True, timeout=180, cwd=cwd, env=env)
         except subprocess.TimeoutExpired:
             last_err = "timeout"; continue
+        leaked = bad_addresses(p.stdout)
+        if leaked:   # the reply holds an address it was never given: the account email reached the process (review round 1, fix 1)
+            PRIVACY_STOP.set()
+            raise PrivacyStop("the patient process returned an address not on the made-up list: " + ", ".join(leaked))
         res = None
         for l in p.stdout.splitlines():
             try:
@@ -366,7 +376,7 @@ def build_message(persona, task, sees, trail, taps, budget, url_path, visible, a
     extra = EXPLORE_FIELDS if explore else ""
     if box:
         # the screenshot is taken behind the box, so the box is given in words, as an open list box is
-        head.append(f'A box has popped up in front of the page. It says: "{box["message"]}". It has ' + ("one button, OK." if box["type"] == "alert" else "two buttons, OK and Cancel.") +
+        head.append(f'A box has popped up in front of the page. It says: "{box["message"]}". It has ' + ("one button, OK." if box["type"] == "alert" else f'a text box already filled with "{box.get("default", "")}", and two buttons, OK and Cancel.' if box["type"] == "prompt" else "two buttons, OK and Cancel.") +
                     ' Nothing else on the page can be tapped until you answer it: answer "ok" or "cancel" as your action.')
     if sees:
         head.append('Answer with one JSON object only: {"looking_for": "what you are looking for, in your own words", "thinking": "one short sentence", '
@@ -558,6 +568,10 @@ def affordance_sweep(browser, device, path, a, aff, repeat=0):
             shot = os.path.join(d, f"screen-{i:02d}.jpg")
             page.screenshot(path=shot, type="jpeg", quality=70)
             controls = page.evaluate(CONTROLS, False)
+            leak = bad_addresses(page.evaluate(VISIBLE_TEXT))
+            if leak:   # the screenshot would show it: stop before sending (review round 1, fix 5)
+                PRIVACY_STOP.set()
+                raise PrivacyStop("the page shows an address not on the made-up list: " + ", ".join(leak))
             msg = f"One screen of a website on a {word}."
             r, cost = ask_patient(aff.system, msg + ' Answer with one JSON object only: {"items": [{"words": "the words on it as they appear, or what it looks like if it has no words", "where": "where it is", "down_pct": 0, "across_pct": 0, "sure": "clear|unclear"}]}', open(shot, "rb").read(), a.model, cwd, aff.spend)
             items = r.get("items") if isinstance(r, dict) else None
@@ -611,15 +625,19 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
     box, accept_next = {}, {"on": False}   # a box the page opened, and whether the next one is accepted (job platform-launch-0020, fix 2)
 
     def on_dialog(dlg):
-        # Answered at once so the page never hangs; accepted only when the patient pressed OK and the same tap is replayed.
-        if accept_next["on"]:
+        # Answered at once so the page never hangs; accepted only when the patient pressed OK, the same tap is replayed and the
+        # same box opens again (review round 1, fix 3). Anything else is dismissed and recorded.
+        msg_ = (dlg.message or "")[:300]
+        if accept_next["on"] and accept_next.get("want") == (dlg.type, msg_):
             accept_next["on"] = False
             box["answered"] = "ok"
             dlg.accept(dlg.default_value) if dlg.type == "prompt" else dlg.accept()
             return
+        accept_next["on"] = False
         if dlg.type == "beforeunload":
-            dlg.accept(); return
-        box.clear(); box.update(type=dlg.type, message=(dlg.message or "")[:300])
+            # a "leave this page?" box: accepted, as most people do, and said in the step result (fix 7)
+            box["left"] = True; dlg.accept(); return
+        box.update(type=dlg.type, message=msg_, default=(dlg.default_value or "")[:100] if dlg.type == "prompt" else "")
         dlg.dismiss()
     page.on("dialog", on_dialog)
     trail, steps = [], []
@@ -673,18 +691,20 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
         rec["target"] = {k: target[k] for k in ("n", "aria", "href", "x", "y", "w", "h") if k in target} if target else (d.get("target") if not sees else f'MISS "{words}" ({how})')
         result = ""
         accept_next["on"] = False
+        if not pending:   # a box from before this step is never replayed (fix 2)
+            box.clear()
         if pending:
             # A box the page opened is in the way: only OK or Cancel answers it, as on a real screen (fix 2).
             if act == "cancel":
                 box.clear(); act = "box_cancel"
             elif act == "ok":
-                where_, key_, _ = pending["redo"]
-                again = next((c for c in controls if control_key(c) == key_), None) if url_path == where_ else None
+                where_, key_, top_ = pending["redo"]
+                same = [c for c in controls if control_key(c) == key_ and abs(c.get("top", 0) - top_[0]) <= 2 and abs(c.get("x", 0) - top_[1]) <= 2] if url_path == where_ else []
                 box.clear()
-                if again is None:
+                if len(same) != 1:   # gone, moved or not unique: never replayed onto another control (fix 4)
                     act = "box_ok_lost"
                 else:
-                    target, act = again, "tap"; accept_next["on"] = True
+                    target, act = same[0], "tap"; accept_next.update(on=True, want=(pending["type"], pending["message"]))
             elif act not in ("done", "give_up", "error"):
                 act = "box_in_way"
         elif act in ("ok", "cancel"):
@@ -722,9 +742,9 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
                     page.wait_for_timeout(700)
                     result = "opened " + page.url.replace(a.origin, "") if page.url != before else "tapped, same address"
                     if box.get("answered") == "ok":
-                        result = "pressed OK; " + result; box.clear()
+                        result = "pressed OK; " + result; box.pop("answered", None)
                     elif box.get("type") and "redo" not in box:
-                        box["redo"] = (url_path, control_key(target), "tap")
+                        box["redo"] = (url_path, control_key(target), (target.get("top", 0), target.get("x", 0)))
                         result = f'a box popped up saying "{box["message"]}"' + (" with an OK button" if box["type"] == "alert" else " with OK and Cancel")
                     accept_next["on"] = False
                     if blocked and not allowed(target["href"], a.origin) and target["href"].startswith("http"):
@@ -788,6 +808,15 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
                 result = "unknown action"; fails += 1
         except Exception as ex:
             result = "FAILED: " + str(ex).splitlines()[0][:160]; fails += 1
+        if box.get("type") and "redo" not in box:
+            # a box opened by typing, choosing, going back or a page load: closed with Cancel and said so; no OK to replay (fix 2)
+            result += f'; a box popped up saying "{box["message"]}" and was closed with Cancel'
+            rec["box_dismissed"] = {"type": box["type"], "message": box["message"]}
+            for k in ("type", "message", "default"):
+                box.pop(k, None)
+        if box.pop("left", None):
+            result += "; the page asked to confirm leaving, and it was accepted"
+        box.pop("answered", None)
         if finish_step is None and finish_met(page, task["finish"], page.url.replace(a.origin, "") or "/", called, not sees):
             finish_step = n + 1
         label = ((target or {}).get("aria", "") if isinstance(target, dict) else "") if not sees else f'"{words}"' if words else ""
@@ -1136,7 +1165,7 @@ def prove_no_email(a):
            "cli": subprocess.run(["claude", "--version"], capture_output=True, text=True, env=patient_env()).stdout.strip(), "when": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     os.makedirs(a.out, exist_ok=True); json.dump(out, open(os.path.join(a.out, "no-email-proof.json"), "w"), indent=1)
     print(json.dumps(out))
-    raise SystemExit(0 if ok else 5)
+    return ok
 
 
 def prove_guard(a):
@@ -1193,11 +1222,14 @@ def main():
     a.out = os.path.abspath(a.out); check_axe_lock(a.axe)
     ACCOUNT_EMAILS.update(load_account_emails(a.accounts))
     if a.prove_no_email:
-        prove_no_email(a)
+        raise SystemExit(0 if prove_no_email(a) else 5)
     if a.prove_guard:
         prove_guard(a)
     strip = lambda f: re.sub(r"\A---.*?---\s*", "", open(f, encoding="utf8").read(), flags=re.S)
-    aff = Affordance(strip(a.affordance_prompt), a.affordance_budget_usd, a.affordance_max_screens) if a.affordance_prompt else None
+    aff = Affordance(scrub(strip(a.affordance_prompt)), a.affordance_budget_usd, a.affordance_max_screens) if a.affordance_prompt else None
+    if not prove_no_email(a):   # every run first checks that a patient process holds no address (review round 1, fix 1b)
+        print("FAILED: privacy check; a patient process holds an address not on the made-up list; see no-email-proof.json", file=sys.stderr)
+        raise SystemExit(5)
     if a.affordance_only:
         run_affordance_only(a, aff)
         return
