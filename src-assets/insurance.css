@@ -31,7 +31,7 @@ p.ins-meta { margin-top: 12px; }
 /* Card details: native details, closed in the HTML so phones paint closed. insurance.js opens them at 768 px and up. */
 .ins-more > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; min-height: 44px; border-radius: 8px; }
 .ins-more > summary::-webkit-details-marker { display: none; }
-.ins-more > summary::after { content: "+"; grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); font: 400 1.5rem/1 var(--sans); }
+.ins-more > summary::after { content: "+"; grid-column: 2; grid-row: 1 / span 2; align-self: start; padding-top: 2px; color: var(--accent); font: 400 1.5rem/1 var(--sans); }
 .ins-more[open] > summary::after { content: "\2013"; }
 .ins-more > summary > .ins-chip { grid-column: 1; justify-self: start; }
 .ins-lead { grid-column: 1; margin-top: 8px; }
@@ -120,6 +120,8 @@ p.ins-meta { margin-top: 12px; }
 .ins-answer:empty { display: none; }
 .ins-answer { margin-top: 14px; }
 .ins-answer .ins-card { margin: 0; box-shadow: none; }
+/* his yes 2026-11-29 (design item 5): a line and a little space between the two picked pelvic answers */
+.ins-answer .ins-card + .ins-card { margin-top: 8px; border-top: 1px solid var(--line); border-radius: 0; padding-top: 22px; }
 .ins-answer .ins-none ul { margin: 6px 0 0; }
 .ins-answer-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 10px 0 0; }
 .ins-answer-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
