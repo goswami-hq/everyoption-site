@@ -4,7 +4,8 @@ so a task with "setup": {"invite_npi": <made-up fixture NPI>} starts from a fres
 script asks the local dev server (node tools/dev-server.mjs <port> --accounts) for one owner invitation per such task
 (/__invite, the stand-in for tools/invite.mjs) and writes a copy of the panel whose task "start" is that link. A task with
 "setup": {"partial": {"npi", "email", "procs", "photo", "office"}} starts signed in at partial access instead (dev server
-started with --walkthrough-code; ai-hq job platform-launch-0018). The committed panel is unchanged; run.py reads the copy through --panel. Local stand-in accounts only; standard library.
+started with --walkthrough-code; ai-hq job platform-launch-0018). "existing": {"npi", "email"} beside "invite_npi"
+first makes another made-up doctor's account with that email (the same /__partial; ai-hq job platform-launch-0019). The committed panel is unchanged; run.py reads the copy through --panel. Local stand-in accounts only; standard library.
 
   python3 -I tools/walkthrough/invite_starts.py --origin http://localhost:8799 --out <run folder>/panel-run.json
 """
@@ -37,6 +38,12 @@ def main(argv=None):
             npi = (t.get("setup") or {}).get("invite_npi")
             if not npi:
                 continue
+            ex = (t.get("setup") or {}).get("existing")
+            if ex:     # ai-hq job platform-launch-0019: another made-up doctor's account already uses this email
+                q = urllib.parse.urlencode({"npi": ex["npi"], "email": ex["email"]})
+                r = json.loads(urllib.request.urlopen(f"{a.origin}/__partial?{q}", timeout=10).read())
+                if not re.fullmatch(r"/__signed-in\?t=[0-9a-f]{64}", r.get("url", "")):
+                    sys.exit(f"task {t['id']}: no existing account for {ex.get('npi')}: {r.get('error') or r}")
             q = urllib.parse.urlencode({"kind": "owner", "npi": npi})
             r = json.loads(urllib.request.urlopen(f"{a.origin}/__invite?{q}", timeout=10).read())
             m = re.search(r"#invite=([0-9a-f]{64})$", r.get("url", ""))

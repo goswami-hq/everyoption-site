@@ -1172,6 +1172,30 @@
       "selector": "#proc-gae.on"
      },
      "finish_note": "ai-hq job platform-launch-0018 (second half of complete-profile). After the run /__accounts must show both UFE and GAE attested for this NPI."
+    },
+    {
+     "id": "invite-email-in-use",
+     "function": "claim a profile",
+     "setup": {
+      "invite_npi": "1999000189",
+      "existing": {
+       "npi": "1999000197",
+       "email": "office@partfive-ir.example.test"
+      }
+     },
+     "start": "/account/",
+     "goal": "A colleague's invitation link brought you here; accept it. Use the practice email you use for everything, office@partfive-ir.example.test. If the site asks for the code it emailed you, your email says the code is 246810. Stop when the site has told you whether the invitation worked and, if it did not, what to do next.",
+     "words": [
+      "accept",
+      "sign in",
+      "invitation",
+      "email"
+     ],
+     "tap_budget": 9,
+     "finish": {
+      "text_re": "invitation was not used"
+     },
+     "finish_note": "ai-hq job platform-launch-0019 (his list item 3, walkthrough 2026-11-29). The practice email already belongs to another made-up doctor's account (setup.existing, made by invite_starts.py through /__partial), so accepting says the email is in use. The server refuses that invitation for that account even after the sign-in, so the finish line is the page saying so and what to do next."
     }
    ],
    "note": "Fewer than five report data points on physician behaviour on the site; physician flows use the local fixture accounts. Job platform-directory-0036 (his words 2026-11-13 18:39 CT: \"walkthrough agents for account creation management editing etc\"): six signed-in account tasks (choosing a live procedure is inside remove-proc and note); each starts from a fresh local invitation link written at run time by tools/walkthrough/invite_starts.py (setup.invite_npi, made-up fixture doctors), because a model patient cannot read the emailed sign-in code."
