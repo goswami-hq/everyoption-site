@@ -789,7 +789,7 @@
   function photoPanel(me) {
     var a = me.account, p = me.profile || {};
     var full = a.level === "full";       // job platform-launch-0016: partial access saves a photo too; it stays private until full access
-    var inp = el("input", { id: "photo", type: "file", accept: "image/*", "class": "sr", tabindex: "-1" });
+    var inp = el("input", { id: "photo", type: "file", accept: "image/*", "class": "sr", tabindex: "-1", "aria-label": "Choose a photo file" });
     var pick = el("button", { type: "button", id: "photo-pick", text: p.photo_key ? "Replace photo" : "Choose photo", onclick: function () { inp.click(); } });
     var img = p.photo_key ? el("img", { "class": "photo-big", id: "photo-now", src: "/api/account/photo?v=" + encodeURIComponent(p.photo_key.slice(-12)), alt: "Your current photo", width: "120", height: "120" })
       : el("div", { "class": "photo-big empty", id: "photo-now", "aria-hidden": "true" });
