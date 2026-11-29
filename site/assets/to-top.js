@@ -3,6 +3,15 @@
 // "Find a doctor" bar and the first-visit notice when they show, and takes the reader to the top with focus on the page's
 // heading, so a keyboard or screen-reader user lands where the eye does. Reduced motion: the jump is instant. Without
 // JavaScript nothing shows (the deep pages' contents list keeps its own "Back to top" link). Styles: site.css ".to-top-btn".
+// ai-hq job platform-launch-0016 (his yes 2026-11-29): an optional ?from= tag on any page (a short lowercase word,
+// never free text) is kept for this tab so a sign-up that starts later carries it. Counting only: it grants nothing
+// and changes nothing anyone sees. Read by account.js at sign-up.
+(function () {
+  try {
+    var m = /[?&]from=([a-z]{2,20})(?:&|#|$)/.exec(window.location.search);
+    if (m) window.sessionStorage.setItem("eo_from", m[1]);
+  } catch (e) {}
+})();
 (function () {
   if (!("addEventListener" in window)) return;
   var btn = document.createElement("button");

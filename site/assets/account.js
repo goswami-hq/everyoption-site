@@ -3,8 +3,8 @@
 // nothing else. No cookies of its own, no local storage; the session cookie is HttpOnly and set by the server.
 // Job 22 (ai-hq projects/platform/accounts/restructure-proposal-2026-11-03.md, approved 2026-11-03): one entry page
 // (Sign in, Get started); find yourself by name; one question, one tick, one code; procedures chosen in Your account,
-// one attestation each; partial access edits everything but the photo and sits in Likely performs; full access moves
-// the card to Confirmed and adds the photo and invitations.
+// one attestation each; partial access edits everything (its photo stays private, job platform-launch-0016) and sits in
+// Likely performs; full access moves the card to Confirmed and shows the photo, and adds invitations.
 (function () {
   "use strict";
   var box = document.getElementById("acct");
@@ -27,6 +27,14 @@
   var QS = new URLSearchParams(location.search);
   var STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
   var PHOTO_CAP = 2 * 1024 * 1024, PHOTO_EDGE = 1600;
+  // ai-hq job platform-launch-0016: the ?from= tag (this page's address, or kept by to-top.js from an earlier page in
+  // this tab), sent with the sign-up for counting only. The server checks it again and drops anything else.
+  function fromTag() {
+    var m = /[?&]from=([a-z]{2,20})(?:&|#|$)/.exec(window.location.search), v = m ? m[1] : "";
+    if (!v) { try { v = window.sessionStorage.getItem("eo_from") || ""; } catch (e) { v = ""; } }
+    return /^[a-z]{2,20}$/.test(v) ? v : "";
+  }
+
   var WORDS = {
     rate_limited: "Too many tries for now. Please wait and try again later.",
     agree_required: "Please tick the box to continue.",
@@ -46,6 +54,7 @@
     not_radiologist: "Invitations are for radiologists for now.",
     street_required: "Each new office needs a street address, such as 100 Main Street, Suite 2.",
     full_needed: "This needs full access.",
+    not_your_photo: "That photo was put up by another account, so it cannot be put back.",
     no_npi: "Confirm who you are first.",
     other_browser: "Finish linking Doximity in the same browser you started it in.",
     name_mismatch: "That name does not match the NPI Registry for this NPI. We will look into it.",
@@ -352,7 +361,9 @@
         send.textContent = notIr ? "Join the waitlist" : "Email me a code";
       });
       function signup(addr) {
-        return api("POST", "signup", { npi: j.npi, email: addr, specialty: stated(), specialty_other: other.value.trim(), agree: agree.checked });
+        var body = { npi: j.npi, email: addr, specialty: stated(), specialty_other: other.value.trim(), agree: agree.checked };
+        var tag = fromTag(); if (tag) body.from = tag;
+        return api("POST", "signup", body);
       }
       s.addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -777,8 +788,7 @@
 
   function photoPanel(me) {
     var a = me.account, p = me.profile || {};
-    if (a.level !== "full") return panel("photo-panel", "Photo", [
-      el("p", { "class": "small", id: "photo-locked", text: "A photo comes with full access, once we know it is you (see Access below)." })]);
+    var full = a.level === "full";       // job platform-launch-0016: partial access saves a photo too; it stays private until full access
     var inp = el("input", { id: "photo", type: "file", accept: "image/*", "class": "sr", tabindex: "-1" });
     var pick = el("button", { type: "button", id: "photo-pick", text: p.photo_key ? "Replace photo" : "Choose photo", onclick: function () { inp.click(); } });
     var img = p.photo_key ? el("img", { "class": "photo-big", id: "photo-now", src: "/api/account/photo?v=" + encodeURIComponent(p.photo_key.slice(-12)), alt: "Your current photo", width: "120", height: "120" })
@@ -800,10 +810,11 @@
     });
     return panel("photo-panel", "Photo", [
       el("div", { "class": "photo-row" }, [img, el("div", null, [
+        full ? null : el("p", { "class": "small", id: "photo-private", text: "Only you can see your photo for now. It will show on your card once we confirm your profile." }),
         el("p", { "class": "small muted", text: "A head-and-shoulders photo. Any phone photo works: we shrink it and remove location and camera details." }),
         acts("photo", [pick, inp,
           p.photo_key ? el("button", { type: "button", "class": "link", id: "photo-remove", text: "Remove", onclick: function () {
-            if (!window.confirm("Remove your photo from your card?")) return;
+            if (!window.confirm(full ? "Remove your photo from your card?" : "Remove your photo?")) return;
             api("DELETE", "photo").then(function (j) { if (j.ok) saved("photo", "Photo removed.", "ok", "photo-pick"); else near("photo", words(j), "err"); });
           } }) : null])])])
     ]);
@@ -844,8 +855,8 @@
     } else if (a.level === "full") {
       kids.push(el("p", { id: "acct-level" }, [el("strong", { text: "Full access." }), " Your card shows under Confirmed by physician, with your photo."]));
     } else {
-      kids.push(el("p", { id: "acct-level" }, [el("strong", { text: "Partial access." }), " You can edit everything here except the photo. Your card shows under Likely performs."]));
-      kids.push(el("p", { "class": "small" }, ["Full access moves your card to Confirmed by physician and adds your photo. It comes with an invitation from Every Option or from a colleague with full access" +
+      kids.push(el("p", { id: "acct-level" }, [el("strong", { text: "Partial access." }), " You can edit everything here. Your card shows under Likely performs."]));
+      kids.push(el("p", { "class": "small" }, ["Full access moves your card to Confirmed by physician and shows your photo on it. It comes with an invitation from Every Option or from a colleague with full access" +
         (idOn || doxOn ? ", or by confirming who you are below." : ".")]));
     }
     if (!me.dispute && (a.claim_npi || (a.npi && a.level !== "full")) && (idOn || doxOn)) kids.push(el("div", { "class": "acct-actions", id: "proof" }, [
