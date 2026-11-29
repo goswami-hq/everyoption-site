@@ -297,7 +297,7 @@ scrolled to the top, in light and dark.
   insurance list): a closed card shows its first sentence, except the cards in `pages.toml` `full_summary`, whose first
   sentence alone would hide a deciding exclusion, a requirement or a hedge (rule of 2026-11-08; every new card is checked
   against it). The open/close mark sits beside the status label, at the top of the summary, never mid-paragraph. A
-  "No specific policy" card does not repeat "No policy does not mean..."; the label's own line under it says it. A
+  "Public policy not found" card does not repeat "No policy does not mean..."; the label's own line under it says it. A
   card may end with a closing line under its list (`after`). Two picked cards (pelvic) have a line and space between
   them. The clinical-trial line points at no cards ("when their policy says so"). On the hub, the phone date line is
   "Checked <date>", plus "; pelvic vein entries <date>" when those were checked on another day. Node `insurance.test.mjs`.
