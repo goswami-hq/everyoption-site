@@ -152,7 +152,8 @@ test("holds: one account cannot undo, edit or read another's listing; partial ca
   const ben = await w.signIn(BEN, EMAIL[BEN]);
   assert.equal((await ben.post("undo", { edit_id: edit.id })).status, 404);
   assert.equal((await ben.put("profile", { npi: ANN })).status, 400, "no npi field");
-  assert.equal((await ben.call("POST", "photo", new Uint8Array([0xff, 0xd8, 0xff, 0]), { headers: { "Content-Type": "image/jpeg" } })).status, 403);
+  // job platform-launch-0016: a partial photo saves (privately); the photo checks still refuse bytes that are not a photo
+  assert.equal((await ben.call("POST", "photo", new Uint8Array([0xff, 0xd8, 0xff, 0]), { headers: { "Content-Type": "image/jpeg" } })).status, 400);
   assert.equal((await ben.post("invite/create", { npi: CARA })).status, 403);
   assert.ok(!(await ben.get("edits")).body.edits.some((e) => e.id === edit.id));
 });

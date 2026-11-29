@@ -355,8 +355,9 @@ def flows(b, label, base, vp):
     check(f"{label}: account from NPPES, partial, procedure attested when added", a and a["name"] == "Ann Testone" and a["level"] == "basic" and
           [p for p in store(pg, base)["profiles"] if p["npi"] == ANN][0]["attested"] == ["ufe"] and
           any(x["npi"] == ANN and x["procedure"] == "ufe" for x in store(pg, base)["attestations"]))
-    check(f"{label}: partial: offices and link open, photo locked, no invitations", pg.is_visible("#p-book") and pg.is_visible("#photo-locked")
-          and not pg.is_visible("#photo-pick") and not pg.is_visible("#invite-create"))
+    # ai-hq job platform-launch-0016: partial saves a photo (private until full access)
+    check(f"{label}: partial: offices and link open, photo uploader with the private line, no invitations", pg.is_visible("#p-book")
+          and pg.locator("#photo-private").count() == 1 and pg.is_visible("#photo-pick") and not pg.is_visible("#invite-create"))
     fits(pg, f"{label} partial account")
     shot(pg, f"{label}-1-basic")
     # a note and insurances, with the screen
@@ -432,7 +433,7 @@ def flows(b, label, base, vp):
     mine = [x for x in conf if x["npi"] == ANN][0]
     check(f"{label}: partial note and insurance reach the export, in Likely", mine["blurbs"].get("ufe", "").startswith("I perform UFE") and mine["insurances"] == ["Aetna"] and mine["confirmed"] is False)
     r = pg.request.post(base + "/api/account/photo", data=b"\xff\xd8\xff", headers={"Origin": base, "Content-Type": "image/jpeg"})
-    check(f"{label}: server refuses a photo on partial even outside the page", r.status == 403)
+    check(f"{label}: on partial the server still runs the photo checks (bytes that are not a photo refused)", r.status in (400, 415))
     # 2 ID check to full
     pg.click("#check-id"); pg.wait_for_url(re.compile(r"/__identity/")); pg.click("text=Pass, name matches")
     pg.wait_for_selector("#photo-pick")
@@ -718,6 +719,20 @@ class LiveSite:
     def make_invite(self):
         return self.cfg.get("invite_url")
 
+    # ai-hq job platform-launch-0016: his hand-edit tool on the test project (hide, unhide, revoke, invite), as the
+    # owner and hide flows run it; the runner passes the command in cfg["hand_edit"].
+    def hand(self, *args):
+        import subprocess
+        if not self.cfg.get("hand_edit"):
+            return None, ""
+        p = subprocess.run(list(self.cfg["hand_edit"]) + list(args), capture_output=True, text=True, timeout=180)
+        R["live"].setdefault("hand_edit", []).append({"args": list(args), "exit": p.returncode,
+                                                       "tail": scrub((p.stderr or "").strip()[-200:])})
+        return p.returncode, p.stdout or ""
+
+    def stored_photos(self):
+        return len(self.photo_objects())
+
     def photo_objects(self):
         rows = self._storage("POST", "object/list/photos", {"prefix": self.cfg["npi"], "limit": 1000}) or []
         return [f"{self.cfg['npi']}/{r['name']}" for r in rows if r.get("name")]
@@ -845,6 +860,16 @@ class LocalSite(LiveSite):
 
     def public_key_blocked(self, pg, photo_key):
         return None, "not testable locally (no database here)"
+
+    def hand(self, *args):                # ai-hq job platform-launch-0016: the dev server's stand-ins for his tool
+        op, npi = args[-2], args[-1]
+        r = self._get(f"/__test/{op}?npi={npi}")
+        if op == "invite":
+            return (0, r["url"].replace(r["url"].split("/account/")[0], self.base)) if r.get("url") else (2, "")
+        return (0 if "error" not in r else 2), ""
+
+    def stored_photos(self):
+        return self._get(f"/__test/photos?npi={self.cfg['npi']}")["photos"]
 
     def colleague_row(self, target_npi):
         return True                       # locally the account page makes it (the fixture registry knows the NPI)
@@ -1027,14 +1052,28 @@ def live_run(cfg):
                     "phone": re.sub(r"\D", "", pg.input_value("#o0-phone")) == office["phone"],
                     "link": "example.com/every-option-test" in pg.input_value("#p-book")}
             lcheck("live: after a refresh, the procedure, removal, note, office, phone and link stayed", all(kept.values()), kept)
-            lcheck("live: the page shows partial access, photo locked",
-                   "Partial access" in pg.inner_text("#acct-level") and pg.is_visible("#photo-locked") and not pg.is_visible("#photo-pick"))
-            r = api(pg, "POST", "/api/account/photo", raw=b"\xff\xd8\xff", ctype="image/jpeg")
-            lcheck("live: the server refuses a photo on partial access", r.status == 403, r.status)
+            # ai-hq job platform-launch-0016 (his words 2026-11-29): partial access saves a photo; it stays private
+            lcheck("live: the page shows partial access, the photo uploader and the private-photo line",
+                   "Partial access" in pg.inner_text("#acct-level") and pg.is_visible("#photo-pick") and pg.locator("#photo-private").count() == 1
+                   and "Only you can see your photo for now" in pg.inner_text("#photo-private"))
+            mark(pg); pg.set_input_files("#photo", png_file(os.path.join(OUT, "_live-photo-0.png"), 180, 180)); wait_saved(pg, "Photo saved", 30000)
+            wait_js(pg, "document.getElementById('photo-now') && document.getElementById('photo-now').naturalWidth > 0", timeout=20000)
+            lcheck("live: partial access saves a photo and its owner sees it", pg.evaluate("document.getElementById('photo-now').naturalWidth") > 0)
+            pkey = (api(pg, "GET", "/api/account/me").json().get("profile") or {}).get("photo_key") or ""
+            psrc = "/api/photo/" + pkey.replace("/", "-") if pkey else ""
+            o_ctx = b.new_context(); site.attach(o_ctx); o = o_ctx.new_page()
+            st = o.request.get(base + psrc, headers=site.headers(), max_redirects=0).status if psrc else None
+            lcheck("live safety a: the public photo address refuses a partial photo", st == 404, st)
+            o_ctx.close()
             shot(pg, "live-1-partial")
             secs = find_card(pg, "tier-b")
             q = last_search.get("page") or pg
             card = q.locator("section.tier-b li.card", has_text=f"{first} {last}")
+            lcheck("live safety a: the Likely performs card shows no photo", card.count() and card.first.locator("img.photo").count() == 0)
+            ov = q.request.get(base + "/api/listings?procedure=ufe", headers=site.headers(), max_redirects=0)
+            mine = [x for x in (ov.json().get("people") or []) if x.get("npi") == npi] if ov.status == 200 else []
+            lcheck("live safety a: the live listings carry no partial photo", ov.status == 200 and bool(mine) and all(not x.get("photo") for x in mine),
+                   [ov.status, len(mine)])
             lcheck("live: the card shows in Likely performs within about 90 s of saving", secs is not None, secs)
             lcheck("live: the card has the confirm-this-office line", card.count() and "Details not confirmed by this doctor. Check with the office before you go." in card.first.inner_text())
             R["live"]["likely_seconds"] = secs
@@ -1050,6 +1089,15 @@ def live_run(cfg):
             pg.goto(base + "/account/"); pg.wait_for_selector("#acct-level", timeout=30000)
             lcheck("live: the page shows full access", "Full access" in pg.inner_text("#acct-level"), pg.inner_text("#acct-level"))
             add_proc(pg, "ufe")
+            # ai-hq job platform-launch-0016 safety b: the photo saved on partial shows at full, with no new upload
+            secs = find_card(pg, "tier-a", want_photo=True)
+            q = last_search.get("page") or pg
+            s0 = q.locator("section.tier-a li.card", has_text=f"{first} {last}").locator("img.photo")
+            s0 = s0.first.get_attribute("src") if s0.count() else ""
+            lcheck("live safety b: after the raise to full the card shows the photo saved on partial, with no new upload",
+                   secs is not None and bool(psrc) and s0 == psrc, [secs, s0 == psrc])
+            done_search()
+            pg.goto(base + "/account/"); pg.wait_for_selector("#acct-level", timeout=30000)
             mark(pg); pg.set_input_files("#photo", png_file(os.path.join(OUT, "_live-photo-1.png"), 160, 160)); wait_saved(pg, "Photo saved", 30000)
             wait_js(pg, "document.getElementById('photo-now') && document.getElementById('photo-now').naturalWidth > 0", timeout=20000)
             w1 = pg.evaluate("document.getElementById('photo-now').naturalWidth")
@@ -1076,6 +1124,41 @@ def live_run(cfg):
                 R["live"]["public_key"] = detail
             else:
                 lcheck("live: the public key reads no table, not the photos bucket, and cannot call the test functions", ok, detail)
+            # 4a ai-hq job platform-launch-0016 safety e and d: his hide refuses the photo; the one-step revoke stops it
+            step("4a safety: hide and revoke")
+            s_ctx = b.new_context(); site.attach(s_ctx); sp = s_ctx.new_page()
+
+            def photo_status_until(want, limit=95):
+                """Seconds until the public photo address answers `want` (a fresh browser each time), or None.
+                The route reads the database on every uncached request; its caches keep a copy at most 60 s."""
+                t0 = time.monotonic()
+                while src and time.monotonic() - t0 < limit:
+                    if sp.request.get(base + src, headers=site.headers(), max_redirects=0).status == want:
+                        return round(time.monotonic() - t0, 1)
+                    sp.wait_for_timeout(5000)
+                return None
+            lcheck("live: the full-access photo is served before the hide", photo_status_until(200, 20) is not None)
+            rc, _ = site.hand("--yes", "hide", npi)
+            lcheck("live safety e: his hide on the NPI succeeds", rc in (0, 3), rc)
+            gone = photo_status_until(404)
+            lcheck("live safety e: a hidden profile's photo is refused", gone is not None, gone)
+            R["live"]["hidden_photo_seconds"] = gone
+            rc, _ = site.hand("--yes", "unhide", npi)
+            lcheck("live: his unhide succeeds and the photo shows again", rc in (0, 3) and photo_status_until(200) is not None, rc)
+            rc, _ = site.hand("--yes", "revoke", npi)
+            lcheck("live safety d: the one-step inviter revoke on the NPI succeeds", rc in (0, 3), rc)
+            gone = photo_status_until(404)
+            lcheck("live safety d: after the revoke the photo stops showing (at once on a fresh read; cached copies at most 60 s)", gone is not None, gone)
+            R["live"]["revoked_photo_seconds"] = gone
+            pg.goto(base + "/account/"); pg.wait_for_selector("#acct-level", timeout=30000)
+            try:
+                wait_js(pg, "document.getElementById('photo-now') && document.getElementById('photo-now').naturalWidth > 0", timeout=20000); own = True
+            except Exception:
+                own = False
+            lcheck("live safety d: after the revoke the doctor is partial and still sees their own photo, privately",
+                   "Partial access" in pg.inner_text("#acct-level") and own and pg.locator("#photo-private").count() == 1)
+            s_ctx.close()
+            lcheck("live: raised to full again in the test database for the rest of the run", site.promote() == 1)
             pg.goto(base + "/account/"); pg.wait_for_selector("#photo-remove", timeout=30000)
             pg.once("dialog", lambda d: d.accept()); pg.click("#photo-remove"); wait_status(pg, "Photo removed", 15000)
             # the page says "Photo removed" first, then reloads the profile: on the live site that takes a moment
@@ -1144,6 +1227,38 @@ def live_run(cfg):
             if c:
                 pg.fill("#c-code", c); pg.click("#code-form button[type=submit]"); pg.wait_for_selector("#acct-level", timeout=30000)
                 lcheck("live: signed in again, still full access", "Full access" in pg.inner_text("#acct-level"))
+            # 5b ai-hq job platform-launch-0016 safety c: his invitation to the NPI's physician takes the listing over
+            # from this account; every stored photo of the old account is deleted, none carried over
+            step("5b safety: takeover deletes the old photo")
+            pg.goto(base + "/account/"); pg.wait_for_selector("#photo-pick", timeout=30000)
+            mark(pg); pg.set_input_files("#photo", png_file(os.path.join(OUT, "_live-photo-3.png"), 200, 200)); wait_saved(pg, "Photo saved", 30000)
+            before_n = site.stored_photos()
+            lcheck("live safety c: the old account has a stored photo before the takeover", before_n >= 1, before_n)
+            rc, outp = site.hand("--yes", "invite", "--trainee", npi) if cfg.get("mode") != "local" else site.hand("invite", npi)
+            mlink = re.search(r"\S+#invite=[0-9a-f]{64}", outp or "")
+            link = mlink.group(0) if mlink else ""
+            if link:
+                SECRET_VALUES.append(link); SECRET_VALUES.append(link.split("#invite=")[-1])
+            took = {}
+            if link:
+                tok = link.split("#invite=")[-1]
+                email2 = cfg["email_user"].replace("@", f"+eo21-{cfg['email_tag']}tk@")
+                t_ctx = b.new_context(); site.attach(t_ctx); tp = t_ctx.new_page()
+                h = site.headers({"Origin": base, "Content-Type": "application/json"})
+                r1 = tp.request.post(base + "/api/account/invite/accept", headers=h, data=json.dumps({"token": tok, "agree": True, "email": email2}), max_redirects=0)
+                took["accept"] = r1.status
+                c2 = site.code(email2) if r1.status == 202 else None
+                if c2:
+                    r2 = tp.request.post(base + "/api/account/code", headers=h, data=json.dumps({"challenge": r1.json()["challenge"], "code": c2}), max_redirects=0)
+                    took["code"] = r2.status
+                    me2 = tp.request.get(base + "/api/account/me", headers=site.headers(), max_redirects=0).json()
+                    took["new holder has the NPI"] = (me2.get("account") or {}).get("npi") == npi
+                    took["new holder's card has no photo"] = not (me2.get("profile") or {}).get("photo_key")
+                t_ctx.close()
+            after_n = site.stored_photos()
+            lcheck("live safety c: after the takeover every stored photo of the old account is deleted and none carried over",
+                   bool(link) and took.get("code") == 200 and took.get("new holder has the NPI") is True
+                   and took.get("new holder's card has no photo") is True and after_n == 0, {**took, "stored after": after_n, "link": bool(link)})
         except SetupFailed as e:
             if not cfg.get("reset_only"):
                 R["live"]["setup_failed"] = scrub(e)

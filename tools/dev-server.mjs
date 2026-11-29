@@ -75,6 +75,11 @@ function testOp(op, npi) {
   if (op === "hide" || op === "unhide") {   // job platform-launch-0011: stands in for his hand-edit tool's hide / unhide NPI
     return makeService(backend, { origin: "http://localhost" }).handHide(npi, op === "hide").then((r) => ({ hidden: r.hidden, changed: r.changed }));
   }
+  // ai-hq job platform-launch-0016: stand-ins for his hand-edit tool's `revoke NPI` (the one-step inviter revoke) and
+  // `invite NPI` (his full-access invitation, here only to take a held NPI over in the partial-photo checks).
+  if (op === "revoke") return makeService(backend, { origin: "http://localhost" }).revokeInviter(npi).then((r) => ({ revoked: (r.revoked || []).length }));
+  if (op === "invite") return makeService(backend, { origin: `http://localhost:${port}` }).createInvite({ kind: "owner", npi }).then((r) => ({ url: r.url }));
+  if (op === "photos") return { photos: [...backend.photos.store.keys()].filter((k) => k.startsWith(npi + "/")).length };
   if (op === "expire") {       // job platform-launch-0009: the unused invitations this NPI's account made lapse now
     const by = new Set(rows("accounts").filter((a) => a.npi === npi).map((a) => a.id));
     const hit = rows("invitations").filter((r) => by.has(r.inviter_account_id) && !r.used_at);

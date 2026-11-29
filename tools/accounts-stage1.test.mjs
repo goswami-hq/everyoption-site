@@ -43,7 +43,7 @@ test("sign-up: one agreement, a 6-digit code typed on the page, name from NPPES,
   assert.equal(acct.name, "Ann Testone", "never the typed name"); assert.equal(acct.level, "basic"); assert.equal(acct.proof, "email_code");
   const me = await c.get("me");
   assert.equal(me.body.account.npi, ANN);
-  assert.deepEqual(me.body.can, { attest: true, blurbs: true, insurances: true, contact: true, photo: false, invite: false });
+  assert.deepEqual(me.body.can, { attest: true, blurbs: true, insurances: true, contact: true, photo: true, photo_public: false, invite: false });
   assert.equal(me.body.group, "likely", "job 22: an email code alone is partial access, Likely performs");
   assert.deepEqual((await w.backend.data.one("profiles", { npi: ANN })).attested, ["ufe"]);
   const at = await w.backend.data.many("attestations", { npi: ANN });
@@ -121,7 +121,7 @@ test("one account per NPI: a second claimant is told plainly and gets a claimant
   assert.equal((await c2.post("code", { challenge: s.body.challenge, code: w.lastCode("someone@other.example") })).status, 200);
   const me = (await c2.get("me")).body;
   assert.equal(me.account.npi, null); assert.equal(me.account.claim_npi, ANN); assert.equal(me.account.level, "none");
-  assert.deepEqual(me.can, { attest: false, blurbs: false, insurances: false, contact: false, photo: false, invite: false });
+  assert.deepEqual(me.can, { attest: false, blurbs: false, insurances: false, contact: false, photo: false, photo_public: false, invite: false });
   assert.equal((await c2.post("attest", { procedures: ["ufe"], agree: true })).status, 403);
   assert.equal((await c2.put("profile", { blurbs: { ufe: "Hi." } })).status, 403);
   assert.equal((await w.backend.data.many("accounts", { npi: ANN })).length, 1);
@@ -144,7 +144,8 @@ test("levels enforced on the server (job 22): partial edits everything but the p
   assert.equal((await c.put("profile", { booking_url: "https://lakesideir.example/book" })).status, 200, "website link on partial");
   assert.equal((await c.put("profile", { offices: [{ practice: "X", street: "1 Test Way", city: "Chicago", state: "IL", zip: "60611", phone: "3125550100" }] })).status, 200);
   const ph = await c.call("POST", "photo", new Uint8Array([0xff, 0xd8, 0xff]), { headers: { "Content-Type": "image/jpeg" } });
-  assert.equal(ph.status, 403); assert.equal(ph.body.error, "full_needed"); assert.deepEqual(ph.body.fields, ["photo"]);
+  // job platform-launch-0016: partial may save a photo; the same checks apply (these bytes are not a photo)
+  assert.ok([400, 415].includes(ph.status), String(ph.status)); assert.notEqual(ph.body.error, "full_needed");
   let ex = (await exportConfirmed(w.backend))[0];
   assert.equal(ex.confirmed, false); assert.equal(ex.booking_url, "https://lakesideir.example/book"); assert.equal(ex.offices[0].phone, "3125550100");
   await w.idCheck(c);

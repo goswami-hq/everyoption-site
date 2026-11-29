@@ -185,7 +185,7 @@ test("leak: no public code names either field", () => {
   const exp = svc.slice(svc.indexOf("export async function exportConfirmed"));
   assert.doesNotMatch(exp, /also_performs/, "exportConfirmed");
   assert.match(svc, /const CONTACT = \["booking_url", "offices"\];/, "not a contact field");
-  assert.match(svc, /const FULL_ONLY = \["photo"\];/, "not full-access only");
+  assert.match(svc, /const FULL_ONLY = \[\];/, "not full-access only (job platform-launch-0016: nothing is)");
   const aihq = process.env.AI_HQ || `${homedir()}/ai-hq`;
   const ex = `${aihq}/scripts/every_option_export.py`;
   if (existsSync(ex)) assert.doesNotMatch(readFileSync(ex, "utf8"), /also_performs/, "ai-hq scripts/every_option_export.py");
