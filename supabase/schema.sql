@@ -36,7 +36,10 @@ create table accounts (
   created_at timestamptz not null default now(),
   -- job platform-launch-0010: the owner role (the owner box on the account page). At most one account (index below);
   -- set only by his hand-edit tool, never by the site. Same as supabase/migrations/2026-11-17-owner-role.sql.
-  is_owner boolean not null default false
+  is_owner boolean not null default false,
+  -- ai-hq job platform-launch-0016: the optional ?from= sign-up tag, counting only. Same as
+  -- supabase/migrations/2026-11-29-signup-from.sql.
+  signup_from text constraint accounts_signup_from_check check (signup_from ~ '^[a-z]{2,20}$')
 );
 create unique index accounts_one_owner on accounts (is_owner) where is_owner;
 

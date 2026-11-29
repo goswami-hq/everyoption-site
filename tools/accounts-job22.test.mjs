@@ -110,7 +110,7 @@ test("a new doctor with no listing on partial access: own offices, phone, link, 
   assert.equal(ex.booking_url, "https://cara-ir.example/");
 });
 
-test("photo: served only to the signed-in holder, never cached; remove needs no proof; partial cannot upload", async () => {
+test("photo: served only to the signed-in holder, never cached; remove needs no proof; partial uploads but it stays private", async () => {
   const w = world(), c = await w.full(ANN);
   assert.equal((await c.get("photo")).status, 404, "none yet");
   const up = await c.call("POST", "photo", pngBytes(), { headers: { "Content-Type": "image/png" } });
@@ -128,6 +128,10 @@ test("photo: served only to the signed-in holder, never cached; remove needs no 
   const e = (await c.get("edits")).body.edits.find((x) => x.field === "photo" && x.after === null);
   assert.equal((await c.post("undo", { edit_id: e.id })).status, 200, "full access can put it back");
   const p = await w.signIn(BEN, EMAIL[BEN]);
-  const no = await p.call("POST", "photo", pngBytes(), { headers: { "Content-Type": "image/png" } });
-  assert.equal(no.status, 403); assert.equal(no.body.error, "full_needed");
+  await p.post("attest", { procedures: ["ufe"], agree: true });
+  const pu = await p.call("POST", "photo", pngBytes(), { headers: { "Content-Type": "image/png" } });
+  assert.equal(pu.status, 200, "job platform-launch-0016: partial saves a photo");
+  assert.equal((await p.get("photo")).status, 200, "its holder sees it");
+  const pe = (await exportConfirmed(w.backend)).find((x) => x.npi === BEN);
+  assert.ok(!pe || pe.photo === "", "but it is not exported while partial");
 });

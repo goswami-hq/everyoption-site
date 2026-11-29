@@ -19,7 +19,7 @@ test("his invitation: opens to the listing; one agreement, a login email and its
   assert.equal(r.status, 200); assert.equal(r.body.level, "full");
   const me = (await c.get("me")).body;
   assert.equal(me.account.npi, ANN); assert.equal(me.account.email, "ann@home.example", "the confirmed login email"); assert.equal(me.account.proof, "invite_owner");
-  assert.deepEqual(me.can, { attest: true, blurbs: true, insurances: true, contact: true, photo: true, invite: true });
+  assert.deepEqual(me.can, { attest: true, blurbs: true, insurances: true, contact: true, photo: true, photo_public: true, invite: true });
   assert.deepEqual(me.profile.attested, ["pae", "ufe"]);
   assert.equal(w.outbox.length, 1, "the code only"); assert.match(w.outbox[0].subject, /is your Every Option code/);
   const inv = (await w.backend.data.many("invitations"))[0];
@@ -73,7 +73,7 @@ test("published-email invitation: basic access, its address becomes the login em
   assert.equal(r.body.level, "basic");
   const me = (await c.get("me")).body;
   assert.equal(me.account.email, "gil.fourtest@fourtest-vascular.example"); assert.equal(me.account.proof, "invite_published");
-  assert.equal(me.can.contact, true, "job 22: partial edits offices, phone and link"); assert.equal(me.can.photo, false); assert.equal(me.can.invite, false);
+  assert.equal(me.can.contact, true, "job 22: partial edits offices, phone and link"); assert.equal(me.can.photo, true, "job platform-launch-0016: partial saves a photo"); assert.equal(me.can.photo_public, false); assert.equal(me.can.invite, false);
   assert.equal((await c.put("profile", { booking_url: "https://fourtest-vascular.example/book" })).status, 200);
   assert.equal((await exportConfirmed(w.backend)).find((x) => x.npi === GIL).confirmed, false, "a published-email invitation stays partial: Likely");
 });

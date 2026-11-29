@@ -1,13 +1,14 @@
 {
  "version": 2,
- "updated": "2026-11-26",
+ "updated": "2026-11-29",
  "sources": [
   "records/reports/2026-11-06 Fibroids audience and content research.md",
   "records/reports/2026-11-06 Enlarged prostate audience and content research.md",
   "records/reports/2026-11-06 Knee arthritis audience and content research.md",
   "records/reports/2026-11-06 Pelvic vein pain audience and content research.md",
   "records/reports/2026-11-06 Every Option audience and style research.md",
-  "records/reports/2026-11-09 Hemorrhoid audience and content research.md"
+  "records/reports/2026-11-09 Hemorrhoid audience and content research.md",
+  "ai-hq job platform-launch-0018 (his words 2026-11-29: \"Let's do the follow up / Make sure the walkthroughs work\"): physician tasks signup-shared-link, photo-partial, card-check, complete-profile for the partial-photo and ?from= sign-up change"
  ],
  "rule": "customer-research: at least five independent data points per persona; where a persona has fewer the note says so. All personas provisional: one pull, one night, 2026-11-06. Personas added 2026-11-15 come from the same reports (hemorrhoids: 2026-11-09), one more pull, no new research; wife-two borrows one point from another condition's report (its note says so).",
  "personas": [
@@ -918,7 +919,7 @@
       "invite_npi": "1999000031"
      },
      "start": "/account/",
-     "goal": "A colleague's invitation link brought you here; accept it. You also do varicocele embolization and thyroid nodule ablation, which this site doesn't cover yet. Let them know you do both, and save it.",
+     "goal": "A colleague's invitation link brought you here; accept it. You also do varicocele embolization and thyroid nodule ablation, which this site doesn't cover yet. Let them know you do both, and save it. Your login email is cara.newdoc@example.test. If the site asks for the code it emailed you, your email says the code is 246810.",
      "words": [
       "other procedures",
       "not on the site",
@@ -929,7 +930,8 @@
      "finish": {
       "text_re": "Saved",
       "selector": "#also-form:has(#a-varicocele-embolization[checked]):has(#a-thyroid-nodule-ablation[checked])"
-     }
+     },
+     "finish_note": "ai-hq job platform-launch-0018: accepting an invitation now asks for an emailed code, so the goal gives the local stand-in code (dev server --walkthrough-code=246810). Run 2: a patient given no email typed a real address; every signed-in task now names a made-up one."
     },
     {
      "id": "remove-proc",
@@ -938,7 +940,7 @@
       "invite_npi": "1999000072"
      },
      "start": "/account/",
-     "goal": "A colleague's invitation link brought you here; accept it. Add fibroid embolization (UFE) to your profile, then realise you don't actually do it any more and take it off again.",
+     "goal": "A colleague's invitation link brought you here; accept it. Add fibroid embolization (UFE) to your profile, then realise you don't actually do it any more and take it off again. Your login email is gil.fourtest@example.test. If the site asks for the code it emailed you, your email says the code is 246810.",
      "words": [
       "add",
       "remove",
@@ -948,7 +950,8 @@
      "finish": {
       "text_re": "UFE removed",
       "selector": "#proc-ufe:not(.on)"
-     }
+     },
+     "finish_note": "ai-hq job platform-launch-0018: accepting an invitation now asks for an emailed code, so the goal gives the local stand-in code (dev server --walkthrough-code=246810). Run 2: a patient given no email typed a real address; every signed-in task now names a made-up one."
     },
     {
      "id": "office-insurance",
@@ -957,17 +960,19 @@
       "invite_npi": "1999000106"
      },
      "start": "/account/",
-     "goal": "A colleague's invitation link brought you here; accept it. Put in your office: Lakeshore Vascular, 200 E Ontario St, Chicago, IL 60611, phone 312-555-0142. Then say you take Medicare and Aetna. Save both.",
+     "goal": "A colleague's invitation link brought you here; accept it. Put in your office: Lakeshore Vascular, 200 E Ontario St, Chicago, IL 60611, phone 312-555-0142. Then say you take Medicare and Aetna. Save both. Your login email is hal.phototest@example.test. If the site asks for the code it emailed you, your email says the code is 246810.",
      "words": [
       "office",
       "insurance",
       "save"
      ],
      "tap_budget": 18,
+     "step_cap": 30,
      "finish": {
       "text_re": "Lakeshore Vascular",
       "selector": "#insurance-form:has(input[value='Medicare'][checked]):has(input[value='Aetna'][checked])"
-     }
+     },
+     "finish_note": "ai-hq job platform-launch-0018: accepting an invitation now asks for an emailed code, so the goal gives the local stand-in code (dev server --walkthrough-code=246810). Run 2: a patient given no email typed a real address; every signed-in task now names a made-up one."
     },
     {
      "id": "note",
@@ -976,7 +981,7 @@
       "invite_npi": "1999000114"
      },
      "start": "/account/",
-     "goal": "A colleague's invitation link brought you here; accept it. Add fibroid embolization (UFE) to your profile, then add this note for patients on it: 'I see patients on weekdays in Chicago.'",
+     "goal": "A colleague's invitation link brought you here; accept it. Add fibroid embolization (UFE) to your profile, then add this note for patients on it: 'I see patients on weekdays in Chicago.' Your login email is aleksandra.w@example.test. If the site asks for the code it emailed you, your email says the code is 246810.",
      "words": [
       "note",
       "UFE",
@@ -995,7 +1000,7 @@
        }
       ]
      },
-     "finish_note": "Job platform-directory-0037: 'Note saved' on screen also meets the line (walkthrough 2026-11-13 found 'Your note' alone too strict: the summary can sit off screen after a save)."
+     "finish_note": "Job platform-directory-0037: 'Note saved' on screen also meets the line (walkthrough 2026-11-13 found 'Your note' alone too strict: the summary can sit off screen after a save). ai-hq job platform-launch-0018: accepting an invitation now asks for an emailed code, so the goal gives the local stand-in code (dev server --walkthrough-code=246810). Run 2: a patient given no email typed a real address; every signed-in task now names a made-up one."
     },
     {
      "id": "undo",
@@ -1004,7 +1009,7 @@
       "invite_npi": "1999000023"
      },
      "start": "/account/",
-     "goal": "A colleague's invitation link brought you here; accept it. Say you take Medicare and save it. Then change your mind and undo that change.",
+     "goal": "A colleague's invitation link brought you here; accept it. Say you take Medicare and save it. Then change your mind and undo that change. Your login email is ben.sampletwo@example.test. If the site asks for the code it emailed you, your email says the code is 246810.",
      "words": [
       "insurance",
       "undo",
@@ -1014,7 +1019,7 @@
      "finish": {
       "text_re": "Undone"
      },
-     "finish_note": "Job platform-directory-0038 (his call 11, 'Yes to all' 2026-11-14 08:43 CT): 'Undone' on screen alone meets the line; a phone cannot show it and the insurance form together. The site's own undo is checked by tools/e2e/accounts_e2e.py."
+     "finish_note": "Job platform-directory-0038 (his call 11, 'Yes to all' 2026-11-14 08:43 CT): 'Undone' on screen alone meets the line; a phone cannot show it and the insurance form together. The site's own undo is checked by tools/e2e/accounts_e2e.py. ai-hq job platform-launch-0018: accepting an invitation now asks for an emailed code, so the goal gives the local stand-in code (dev server --walkthrough-code=246810). Run 2: a patient given no email typed a real address; every signed-in task now names a made-up one."
     },
     {
      "id": "sign-out-in",
@@ -1023,7 +1028,7 @@
       "invite_npi": "1999000015"
      },
      "start": "/account/",
-     "goal": "A colleague's invitation link brought you here; accept it. You're on a shared computer. Sign out. Then start signing back in with your email, ann.walk@example.test. Stop when the site asks for the code it emailed you.",
+     "goal": "A colleague's invitation link brought you here; accept it. You're on a shared computer. Sign out. Then start signing back in with your email, ann.walk@example.test. Stop when the site asks for the code it emailed you. If the site asks for the code it emailed you, your email says the code is 246810.",
      "words": [
       "sign out",
       "sign in",
@@ -1033,7 +1038,165 @@
      "finish": {
       "url_re": "^/account",
       "selector": "#c-code"
-     }
+     },
+     "finish_note": "ai-hq job platform-launch-0018: accepting an invitation now asks for an emailed code, so the goal gives the local stand-in code (dev server --walkthrough-code=246810)."
+    },
+    {
+     "id": "signup-shared-link",
+     "function": "claim a profile",
+     "start": "/?from=sir",
+     "goal": "Someone on a doctors' forum posted a link to this site, and you tapped it. Sign yourself up so you are listed. Your NPI is 1999000163 (the NPI Registry has you as Lou Partthree, interventional radiology, Chicago). Use the email lou.partthree@example.test. When the site asks for the code it emailed you, your email says the code is 246810. Stop when you are signed in and can see what access you have.",
+     "words": [
+      "for physicians",
+      "sign up",
+      "claim",
+      "NPI",
+      "code"
+     ],
+     "tap_budget": 14,
+     "finish": {
+      "url_re": "^/account",
+      "text_re": "Partial access"
+     },
+     "finish_note": "ai-hq job platform-launch-0018. The code is the local stand-in for reading the email (dev server --walkthrough-code=246810); a model patient cannot read email. After the run, /__accounts must show signup_from 'sir' for this NPI (the ?from= tag kept from the home page)."
+    },
+    {
+     "id": "photo-partial",
+     "function": "claim a profile",
+     "setup": {
+      "partial": {
+       "npi": "1999000148",
+       "email": "jo.partone@example.test",
+       "procs": [
+        "ufe"
+       ],
+       "photo": true
+      }
+     },
+     "start": "/account/",
+     "goal": "You signed up here yesterday and put a headshot on your profile. Check whether patients can see your photo yet. If they cannot, find out when they will. When you know, say it in your own words and stop.",
+     "words": [
+      "photo",
+      "who can see",
+      "confirm"
+     ],
+     "tap_budget": 4,
+     "finish": {
+      "url_re": "^/account",
+      "selector": "#photo-private"
+     },
+     "finish_note": "ai-hq job platform-launch-0018. Starts signed in at partial access with a stand-in photo already saved: the runner cannot pick a file, so the upload tap itself is covered by tools/e2e/accounts_e2e.py, not here. Graded also on the patient's own words at 'done': it must say the photo shows once the profile is confirmed (full access)."
+    },
+    {
+     "id": "card-check",
+     "function": "claim a profile",
+     "setup": {
+      "partial": {
+       "npi": "1999000155",
+       "email": "kim.parttwo@example.test",
+       "procs": [
+        "ufe"
+       ],
+       "photo": true,
+       "office": true
+      }
+     },
+     "start": "/account/",
+     "goal": "You are Dr. Kim Parttwo. You signed up here, chose fibroid embolization (UFE), added your office near ZIP 60611 and uploaded a headshot. Now find your own card the way a patient would see it, among doctors near 60611 who do fibroid embolization. Say what your card shows, and whether your photo upload worked.",
+     "words": [
+      "fibroids",
+      "find a doctor",
+      "60611",
+      "Likely performs"
+     ],
+     "tap_budget": 8,
+     "finish": {
+      "any_of": [
+       {
+        "url_re": "^/(?!account)",
+        "text_re": "Kim Parttwo"
+       },
+       {
+        "url_re": "^/account",
+        "text_re": "How patients see you",
+        "selector": ".card.preview"
+       }
+      ]
+     },
+     "finish_note": "ai-hq job platform-launch-0018. The card is under Likely performs with no photo (partial). Graded also on the patient's words at 'done': it must not conclude the upload failed. Run 1 (2026-11-29): the goal did not give the doctor's name, so the patient scrolled past its own card; the name is now in the goal. Run 2: the account page's 'How patients see you' card also meets the line."
+    },
+    {
+     "id": "complete-profile",
+     "function": "claim a profile",
+     "setup": {
+      "partial": {
+       "npi": "1999000122",
+       "email": "ivy.pubtest@example.test"
+      }
+     },
+     "start": "/account/",
+     "goal": "You just signed up and have partial access. Put in your office and save it: North Shore Test IR, 200 Sample Road, Evanston, IL 60201, phone 847-555-0123, and your booking link https://book.example/ivy.",
+     "words": [
+      "office",
+      "phone",
+      "booking",
+      "save"
+     ],
+     "tap_budget": 14,
+     "finish": {
+      "url_re": "^/account",
+      "text_re": "saved",
+      "selector": "#office-save"
+     },
+     "finish_note": "ai-hq job platform-launch-0018. Split from one task in run 1, which met the runner's 18-step cap (one step per field). After the run /__accounts must show the office, phone and booking link for this NPI."
+    },
+    {
+     "id": "complete-procs",
+     "function": "claim a profile",
+     "setup": {
+      "partial": {
+       "npi": "1999000171",
+       "email": "max.partfour@example.test"
+      }
+     },
+     "start": "/account/",
+     "goal": "You just signed up and have partial access. Add the procedures you do to your profile: fibroid embolization (UFE) and knee embolization (GAE).",
+     "words": [
+      "procedures",
+      "add",
+      "UFE",
+      "GAE"
+     ],
+     "tap_budget": 8,
+     "finish": {
+      "url_re": "^/account",
+      "selector": "#proc-gae.on"
+     },
+     "finish_note": "ai-hq job platform-launch-0018 (second half of complete-profile). After the run /__accounts must show both UFE and GAE attested for this NPI."
+    },
+    {
+     "id": "invite-email-in-use",
+     "function": "claim a profile",
+     "setup": {
+      "invite_npi": "1999000189",
+      "existing": {
+       "npi": "1999000197",
+       "email": "office@partfive-ir.example.test"
+      }
+     },
+     "start": "/account/",
+     "goal": "A colleague's invitation link brought you here; accept it. Use the practice email you use for everything, office@partfive-ir.example.test. If the site asks for the code it emailed you, your email says the code is 246810. Stop when the site has told you whether the invitation worked and, if it did not, what to do next.",
+     "words": [
+      "accept",
+      "sign in",
+      "invitation",
+      "email"
+     ],
+     "tap_budget": 9,
+     "finish": {
+      "text_re": "invitation was not used"
+     },
+     "finish_note": "ai-hq job platform-launch-0019 (his list item 3, walkthrough 2026-11-29). The practice email already belongs to another made-up doctor's account (setup.existing, made by invite_starts.py through /__partial), so accepting says the email is in use. The server refuses that invitation for that account even after the sign-in, so the finish line is the page saying so and what to do next."
     }
    ],
    "note": "Fewer than five report data points on physician behaviour on the site; physician flows use the local fixture accounts. Job platform-directory-0036 (his words 2026-11-13 18:39 CT: \"walkthrough agents for account creation management editing etc\"): six signed-in account tasks (choosing a live procedure is inside remove-proc and note); each starts from a fresh local invitation link written at run time by tools/walkthrough/invite_starts.py (setup.invite_npi, made-up fixture doctors), because a model patient cannot read the emailed sign-in code."

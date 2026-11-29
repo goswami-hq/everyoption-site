@@ -3,8 +3,8 @@
 // nothing else. No cookies of its own, no local storage; the session cookie is HttpOnly and set by the server.
 // Job 22 (ai-hq projects/platform/accounts/restructure-proposal-2026-11-03.md, approved 2026-11-03): one entry page
 // (Sign in, Get started); find yourself by name; one question, one tick, one code; procedures chosen in Your account,
-// one attestation each; partial access edits everything but the photo and sits in Likely performs; full access moves
-// the card to Confirmed and adds the photo and invitations.
+// one attestation each; partial access edits everything (its photo stays private, job platform-launch-0016) and sits in
+// Likely performs; full access moves the card to Confirmed and shows the photo, and adds invitations.
 (function () {
   "use strict";
   var box = document.getElementById("acct");
@@ -27,6 +27,14 @@
   var QS = new URLSearchParams(location.search);
   var STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
   var PHOTO_CAP = 2 * 1024 * 1024, PHOTO_EDGE = 1600;
+  // ai-hq job platform-launch-0016: the ?from= tag (this page's address, or kept by to-top.js from an earlier page in
+  // this tab), sent with the sign-up for counting only. The server checks it again and drops anything else.
+  function fromTag() {
+    var m = /[?&]from=([a-z]{2,20})(?:&|#|$)/.exec(window.location.search), v = m ? m[1] : "";
+    if (!v) { try { v = window.sessionStorage.getItem("eo_from") || ""; } catch (e) { v = ""; } }
+    return /^[a-z]{2,20}$/.test(v) ? v : "";
+  }
+
   var WORDS = {
     rate_limited: "Too many tries for now. Please wait and try again later.",
     agree_required: "Please tick the box to continue.",
@@ -46,6 +54,7 @@
     not_radiologist: "Invitations are for radiologists for now.",
     street_required: "Each new office needs a street address, such as 100 Main Street, Suite 2.",
     full_needed: "This needs full access.",
+    not_your_photo: "That photo was put up by another account, so it cannot be put back.",
     no_npi: "Confirm who you are first.",
     other_browser: "Finish linking Doximity in the same browser you started it in.",
     name_mismatch: "That name does not match the NPI Registry for this NPI. We will look into it.",
@@ -84,6 +93,32 @@
   }
   function say(msg, cls) { statusEl.className = "status " + (cls || ""); statusEl.textContent = msg || ""; if (msg) statusEl.focus(); }
   function hush() { statusEl.className = "status"; statusEl.textContent = ""; }
+  // ai-hq job platform-launch-0019 (his list item 3, walkthrough 2026-11-29): "Sign in" in the email-in-use line is a link
+  // that opens the sign-in box with that email filled in. From an invitation, the sign-in then says what happens to it.
+  function sayInUse(addr, invite) {
+    statusEl.className = "status err"; statusEl.textContent = "";
+    statusEl.appendChild(document.createTextNode("That email already has an Every Option account. "));
+    statusEl.appendChild(el("a", { href: "/account/", id: "in-use-signin", text: "Sign in", onclick: function (ev) {
+      ev.preventDefault(); entry({ email: addr, invite: invite || null }); } }));
+    statusEl.appendChild(document.createTextNode(" with it, or use a different email."));
+    statusEl.focus();
+  }
+  // After that sign-in. The server takes an invitation only with an email no other account uses (lib/accounts/service.mjs
+  // inviteAccept), so a signed-in account that does not hold the invited listing cannot use it: the page says so and how.
+  function inviteUnused(inv) {
+    var old = document.getElementById("invite-unused"); if (old) old.remove();
+    var kids = inv.fixed
+      ? [el("p", { text: "The invitation was not used: the email it was sent to already has an Every Option account." }),
+        el("p", null, [el("a", { href: "mailto:errors@everyoptionmd.com", text: "Email us" }), " to sort it out."])]
+      : [el("p", { text: "The invitation was not used: it needs an email that no Every Option account uses yet. To accept it, sign out and open the invitation again with a different email." }),
+        el("div", { "class": "acct-actions" }, [el("button", { type: "button", "class": "secondary", id: "invite-again", text: "Sign out and open the invitation", onclick: function () {
+          var b = this; busy(b, true);
+          api("POST", "logout", {}).then(function () { n.remove(); hush(); invitation(inv.tok).then(function () { var e = document.getElementById("i-email"); if (e) e.focus(); }); });
+        } })])];
+    var n = el("div", { "class": "notice", id: "invite-unused", tabindex: "-1" }, kids);
+    box.insertBefore(n, statusEl);
+    n.focus();
+  }
   // Job platform-directory-0037 (his yes 2026-11-13 22:58 CT, call 7): in Your account, a save, remove, undo or error
   // shows on the line under the button that caused it (each such line is a polite live region, made with the panel),
   // focus stays on that button, and the page does not move. The top line (say) is for page-level events only: sign-in,
@@ -218,9 +253,10 @@
   }
 
   // ---- Entry: one clear page, two choices.
-  function entry() {
+  function entry(pre) {
     hush();
     var email = el("input", { id: "l-email", name: "email", type: "email", maxlength: "200", autocomplete: "email", required: true });
+    if (pre && pre.email) email.value = pre.email;
     var send = el("button", { type: "submit", id: "l-send", text: "Email me a code" });
     var l = el("form", { "class": "acct-form", id: "login-form", novalidate: true }, [
       field("l-email", "Email", email),
@@ -242,7 +278,15 @@
         busy(send, false);
         if (!ch) return;
         say("If that email has an account, a 6-digit code is on its way.", "ok");
-        codeStep(addr, ch, function () { say("You are signed in.", "ok"); load(); }, function () { return login(addr); }, entry);
+        codeStep(addr, ch, function () {
+          say("You are signed in.", "ok");
+          if (!(pre && pre.invite)) return load();
+          // The invited listing is this account's own: the invitation is an upgrade, so open it again signed in.
+          api("GET", "me").then(function (me) {
+            if (me._status === 200 && me.account && me.account.npi && me.account.npi === pre.invite.npi) return invitation(pre.invite.tok);
+            return load().then(function () { inviteUnused(pre.invite); });
+          });
+        }, function () { return login(addr); }, entry);
       });
     });
     view([
@@ -256,6 +300,7 @@
       el("p", { "class": "small muted acct-foot" }, ["Lost access to your email? Ask a colleague with full access for a new invitation, or ",
         el("a", { href: "mailto:errors@everyoptionmd.com", text: "email us" }), "."])
     ], "Claim your free listing. Once we confirm the account is yours, your card shows under Confirmed by physician, above Likely performs, for each procedure you confirm, with your photo and whether you see patients by video. Your edits show at once. No one can pay for placement, and we do not send or sell patients.");
+    if (pre && pre.email) send.focus();
   }
 
   // ---- Find yourself: our listings and the NPI Registry together, by name and state.
@@ -330,8 +375,12 @@
       ]);
       var yes = el("input", { type: "radio", name: "ir", value: "yes", id: "s-ir-yes" });
       var no = el("input", { type: "radio", name: "ir", value: "no", id: "s-ir-no" });
+      // ai-hq job platform-launch-0019 (his list item 2): the question stays first, under the name; its error shows at the
+      // question, the question scrolls into view and focus stays on it (the top line used to take the focus and scroll away).
+      var whyIr = el("p", { "class": "err small", id: "why-ir" });
+      yes.setAttribute("aria-describedby", "why-ir"); no.setAttribute("aria-describedby", "why-ir");
       var q = el("fieldset", { id: "s-ir" }, [el("legend", { text: "Are you an interventional radiologist?" }),
-        el("div", { "class": "checks" }, [el("label", { "for": "s-ir-yes" }, [yes, "Yes"]), el("label", { "for": "s-ir-no" }, [no, "No"])])]);
+        el("div", { "class": "checks" }, [el("label", { "for": "s-ir-yes" }, [yes, "Yes"]), el("label", { "for": "s-ir-no" }, [no, "No"])]), whyIr]);
       var other = el("input", { id: "s-other", name: "specialty_other", maxlength: "100" });
       var otherWrap = el("div", { id: "s-other-wrap", hidden: true }, [field("s-other", "Your specialty", other, "(optional)"),
         el("p", { "class": "small muted", text: "Every Option lists interventional radiologists for now. We will add you to the waitlist." })]);
@@ -347,18 +396,20 @@
       function stated() { return yes.checked ? "ir" : no.checked ? "other" : ""; }
       q.addEventListener("change", function () {
         var notIr = no.checked;
-        otherWrap.hidden = !notIr; q.removeAttribute("aria-invalid");
+        otherWrap.hidden = !notIr; q.removeAttribute("aria-invalid"); whyIr.textContent = "";
         agreement(agreeText, notIr ? "I am the physician with this NPI. I accept the Every Option terms of service and privacy policy." : j.agreement);
         send.textContent = notIr ? "Join the waitlist" : "Email me a code";
       });
       function signup(addr) {
-        return api("POST", "signup", { npi: j.npi, email: addr, specialty: stated(), specialty_other: other.value.trim(), agree: agree.checked });
+        var body = { npi: j.npi, email: addr, specialty: stated(), specialty_other: other.value.trim(), agree: agree.checked };
+        var tag = fromTag(); if (tag) body.from = tag;
+        return api("POST", "signup", body);
       }
       s.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var addr = email.value.trim();
         why.textContent = "";
-        if (!stated()) { q.setAttribute("aria-invalid", "true"); yes.focus(); return say("Please answer yes or no.", "err"); }
+        if (!stated()) { hush(); q.setAttribute("aria-invalid", "true"); whyIr.textContent = "Please answer yes or no."; q.scrollIntoView({ block: "center" }); yes.focus({ preventScroll: true }); return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr)) { email.setAttribute("aria-invalid", "true"); email.focus(); return say("Please check your email address.", "err"); }
         email.removeAttribute("aria-invalid");
         if (!agree.checked) { why.textContent = "Please tick this box to continue."; agree.setAttribute("aria-invalid", "true"); agree.focus(); return; }
@@ -366,7 +417,7 @@
         busy(send, true);
         signup(addr).then(function (r) {
           busy(send, false);
-          if (r._status !== 202) return say(words(r), "err");
+          if (r._status !== 202) return r.error === "email_in_use" ? sayInUse(addr) : say(words(r), "err");
           if (r.waitlist) { view([panel("waitlist", "You are on the waitlist", [el("p", { text: r.message })])], null); return say("", ""); }
           say(r.npi_taken ? r.message : "We sent a 6-digit code to " + addr + ".", "ok");
           codeStep(addr, r.challenge, function (c) {
@@ -378,7 +429,10 @@
         });
       });
       view([panel("signup", "Make your account", [who, s])], null);
-      yes.focus();
+      // Walkthrough 2026-11-29 rerun: opened from lower down the page (the NPI form), the question sat above the screen
+      // with only its Yes and No showing; the panel now opens at its top, so the name and the question show first.
+      var sp = document.getElementById("signup"); if (sp && sp.scrollIntoView) sp.scrollIntoView({ block: "start" });
+      yes.focus({ preventScroll: true });
     });
   }
 
@@ -415,7 +469,7 @@
         busy(go, true);
         accept(addr).then(function (j) {
           busy(go, false);
-          if (j._status !== 202) return say(words(j), "err");
+          if (j._status !== 202) return j.error === "email_in_use" ? sayInUse(addr || pv.email, { tok: tok, npi: pv.npi, fixed: fixed }) : say(words(j), "err");
           say("We sent a 6-digit code to " + j.email + ".", "ok");
           codeStep(j.email, j.challenge, function () {
             say("You are in. Next, choose the procedures you perform.", "ok");
@@ -473,6 +527,9 @@
     return panel("see", "How patients see you", [
       el("p", { "class": "see-line" + (done.length ? "" : " need"), id: "see-line", text: seeLine(me) }),
       cardPreview(me),
+      // ai-hq job platform-launch-0019 (his list item 1): at partial access the preview has no photo; say it is saved. No time promised.
+      me.account.level !== "full" && me.profile && me.profile.photo_key && !(me.hide && me.hide.hidden)
+        ? el("p", { "class": "small", id: "see-photo-saved", text: "Your photo is saved. Patients see it once we confirm your profile." }) : null,
       el("p", { "class": "small muted", text: "Saved changes show in patient searches within about a minute." })
     ]);
   }
@@ -777,9 +834,8 @@
 
   function photoPanel(me) {
     var a = me.account, p = me.profile || {};
-    if (a.level !== "full") return panel("photo-panel", "Photo", [
-      el("p", { "class": "small", id: "photo-locked", text: "A photo comes with full access, once we know it is you (see Access below)." })]);
-    var inp = el("input", { id: "photo", type: "file", accept: "image/*", "class": "sr", tabindex: "-1" });
+    var full = a.level === "full";       // job platform-launch-0016: partial access saves a photo too; it stays private until full access
+    var inp = el("input", { id: "photo", type: "file", accept: "image/*", "class": "sr", tabindex: "-1", "aria-label": "Choose a photo file" });
     var pick = el("button", { type: "button", id: "photo-pick", text: p.photo_key ? "Replace photo" : "Choose photo", onclick: function () { inp.click(); } });
     var img = p.photo_key ? el("img", { "class": "photo-big", id: "photo-now", src: "/api/account/photo?v=" + encodeURIComponent(p.photo_key.slice(-12)), alt: "Your current photo", width: "120", height: "120" })
       : el("div", { "class": "photo-big empty", id: "photo-now", "aria-hidden": "true" });
@@ -800,10 +856,11 @@
     });
     return panel("photo-panel", "Photo", [
       el("div", { "class": "photo-row" }, [img, el("div", null, [
+        full ? null : el("p", { "class": "small", id: "photo-private", text: "Only you can see your photo for now. It will show on your card once we confirm your profile." }),
         el("p", { "class": "small muted", text: "A head-and-shoulders photo. Any phone photo works: we shrink it and remove location and camera details." }),
         acts("photo", [pick, inp,
           p.photo_key ? el("button", { type: "button", "class": "link", id: "photo-remove", text: "Remove", onclick: function () {
-            if (!window.confirm("Remove your photo from your card?")) return;
+            if (!window.confirm(full ? "Remove your photo from your card?" : "Remove your photo?")) return;
             api("DELETE", "photo").then(function (j) { if (j.ok) saved("photo", "Photo removed.", "ok", "photo-pick"); else near("photo", words(j), "err"); });
           } }) : null])])])
     ]);
@@ -844,8 +901,8 @@
     } else if (a.level === "full") {
       kids.push(el("p", { id: "acct-level" }, [el("strong", { text: "Full access." }), " Your card shows under Confirmed by physician, with your photo."]));
     } else {
-      kids.push(el("p", { id: "acct-level" }, [el("strong", { text: "Partial access." }), " You can edit everything here except the photo. Your card shows under Likely performs."]));
-      kids.push(el("p", { "class": "small" }, ["Full access moves your card to Confirmed by physician and adds your photo. It comes with an invitation from Every Option or from a colleague with full access" +
+      kids.push(el("p", { id: "acct-level" }, [el("strong", { text: "Partial access." }), " You can edit everything here. Your card shows under Likely performs."]));
+      kids.push(el("p", { "class": "small" }, ["Full access moves your card to Confirmed by physician and shows your photo on it. It comes with an invitation from Every Option or from a colleague with full access" +
         (idOn || doxOn ? ", or by confirming who you are below." : ".")]));
     }
     if (!me.dispute && (a.claim_npi || (a.npi && a.level !== "full")) && (idOn || doxOn)) kids.push(el("div", { "class": "acct-actions", id: "proof" }, [
