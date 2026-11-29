@@ -1070,6 +1070,12 @@ def live_run(cfg):
             lcheck("live: the name search finds him in the NPI Registry", row.count() >= 1, pg.inner_text("#f-results")[:200])
             row.first.click(); pg.wait_for_selector("#s-who")
             lcheck("live: choosing himself fills his NPI (none typed)", npi in pg.inner_text("#s-who"))
+            # ai-hq job platform-launch-0019 (his list item 2): unanswered, the error shows at the question, focus on Yes
+            pg.fill("#s-email", email_addr); pg.check("#s-agree"); pg.click("#s-send")
+            wait_js(pg, "document.getElementById('why-ir') && document.getElementById('why-ir').textContent.length > 0", timeout=10000)
+            irq = pg.evaluate("() => { const r = document.querySelector('#s-ir legend').getBoundingClientRect(); return { why: document.getElementById('why-ir').textContent, focus: document.activeElement.id, top: Math.round(r.top), h: innerHeight }; }")
+            lcheck("live: the IR question's error shows at the question, the question in view, focus on Yes",
+                   irq["why"] == "Please answer yes or no." and irq["focus"] == "s-ir-yes" and 0 <= irq["top"] < irq["h"], irq)
             signup_steps(pg, email_addr)
             pg.wait_for_selector("#c-code", timeout=30000)
             c = site.code(email_addr)
@@ -1144,6 +1150,10 @@ def live_run(cfg):
             mark(pg); pg.set_input_files("#photo", png_file(os.path.join(OUT, "_live-photo-0.png"), 180, 180)); wait_saved(pg, "Photo saved", 30000)
             wait_js(pg, "document.getElementById('photo-now') && document.getElementById('photo-now').naturalWidth > 0", timeout=20000)
             lcheck("live: partial access saves a photo and its owner sees it", pg.evaluate("document.getElementById('photo-now').naturalWidth") > 0)
+            # ai-hq job platform-launch-0019 (his list item 1): the line under the card preview; the preview shows no photo
+            lcheck("live: under the card preview: 'Your photo is saved. Patients see it once we confirm your profile.'",
+                   pg.locator("#see-photo-saved").count() == 1 and pg.inner_text("#see-photo-saved") == "Your photo is saved. Patients see it once we confirm your profile."
+                   and pg.locator("#see .card.preview img").count() == 0)
             pkey = (api(pg, "GET", "/api/account/me").json().get("profile") or {}).get("photo_key") or ""
             psrc = "/api/photo/" + pkey.replace("/", "-") if pkey else ""
             o_ctx = b.new_context(); site.attach(o_ctx); o = o_ctx.new_page()
