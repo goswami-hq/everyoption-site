@@ -2,8 +2,9 @@
 """Signed-in walkthrough tasks (ai-hq job platform-directory-0036). A model patient cannot read the emailed sign-in code,
 so a task with "setup": {"invite_npi": <made-up fixture NPI>} starts from a fresh local invitation link instead: this
 script asks the local dev server (node tools/dev-server.mjs <port> --accounts) for one owner invitation per such task
-(/__invite, the stand-in for tools/invite.mjs) and writes a copy of the panel whose task "start" is that link. The
-committed panel is unchanged; run.py reads the copy through --panel. Local stand-in accounts only; standard library.
+(/__invite, the stand-in for tools/invite.mjs) and writes a copy of the panel whose task "start" is that link. A task with
+"setup": {"partial": {"npi", "email", "procs", "photo", "office"}} starts signed in at partial access instead (dev server
+started with --walkthrough-code; ai-hq job platform-launch-0018). The committed panel is unchanged; run.py reads the copy through --panel. Local stand-in accounts only; standard library.
 
   python3 -I tools/walkthrough/invite_starts.py --origin http://localhost:8799 --out <run folder>/panel-run.json
 """
@@ -24,6 +25,15 @@ def main(argv=None):
     n = 0
     for p in d["personas"]:
         for t in p.get("tasks", []):
+            part = (t.get("setup") or {}).get("partial")
+            if part:     # ai-hq job platform-launch-0018: start signed in at partial access (dev server --walkthrough-code)
+                q = urllib.parse.urlencode({k: (",".join(v) if isinstance(v, list) else ("1" if v is True else v)) for k, v in part.items()})
+                r = json.loads(urllib.request.urlopen(f"{a.origin}/__partial?{q}", timeout=10).read())
+                if not re.fullmatch(r"/__signed-in\?t=[0-9a-f]{64}", r.get("url", "")):
+                    sys.exit(f"task {t['id']}: no partial account for {part.get('npi')}: {r.get('error') or r}")
+                t["start"] = r["url"]
+                n += 1
+                continue
             npi = (t.get("setup") or {}).get("invite_npi")
             if not npi:
                 continue

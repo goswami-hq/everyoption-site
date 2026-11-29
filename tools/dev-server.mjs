@@ -1,6 +1,6 @@
 // Local preview only: serves site/ like Cloudflare Pages (site/_redirects included) and runs functions/api/report.js
 // against an in-memory KV.
-//   node tools/dev-server.mjs [port] [--no-kv] [--accounts [--doximity]]      (no install; Node 18+)
+//   node tools/dev-server.mjs [port] [--no-kv] [--accounts [--doximity] [--walkthrough-code=NNNNNN]]      (no install; Node 18+)
 // Accounts (jobs 10 and 11): off by default, so /api/account/* answers 503 "not open yet", as on the dev site. With
 // --accounts it runs lib/accounts/ against the local stand-ins and the made-up people in tools/fixtures/accounts.json:
 // email lands in /__outbox, the ID check and Doximity are simulated pages (/__identity/, /__doximity/), and
@@ -20,6 +20,7 @@ import { handleCity } from "../lib/cities.mjs";
 import { CITY_SLUGS } from "../lib/registry.mjs";
 import { localBackend } from "../lib/accounts/local.mjs";
 import { exportConfirmed, makeService } from "../lib/accounts/service.mjs";
+import { sha256 } from "../lib/accounts/util.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..", "site");
@@ -32,6 +33,26 @@ const seedArg = process.argv.find((a) => a.startsWith("--seed="));
 const seeded = seedArg ? await (await import(path.resolve(seedArg.slice(7)))).seed() : null;
 const backend = seeded ? seeded.backend : withAccounts ? localBackend({ nppes: FIX.nppes, listings: FIX.listings, radiologists: FIX.radiologists, doximity: process.argv.includes("--doximity"), geocodes: FIX.geocodes }) : null;
 const origin = `http://localhost:${port}`;
+// ai-hq job platform-launch-0018 (patient walkthrough; local stand-in accounts only): a model patient cannot read email
+// or pick a file. --walkthrough-code=NNNNNN makes typing that code on the code step count as typing the code last
+// emailed to that address, and turns on /__partial (a partial account made by the real sign-up, optionally with
+// procedures, a stand-in photo and a made-up office) and /__signed-in (sets that account's session cookie, then opens /account/).
+const wcArg = process.argv.find((a) => a.startsWith("--walkthrough-code="));
+const WCODE = wcArg && withAccounts && !seeded && /^\d{6}$/.test(wcArg.split("=")[1]) ? wcArg.split("=")[1] : "";
+const lastCodeTo = (email) => {
+  const m = [...(backend ? backend.email.outbox : [])].reverse().find((x) => x.to === email);
+  return m ? ((/^(\d{6}) is your Every Option code/.exec(m.subject) || [])[1] || "") : "";
+};
+function grayPng(w, h) {     // a plain grey square: the stand-in headshot (as tools/accounts-stage2.test.mjs makes one)
+  const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const raw = Buffer.alloc((w * 3 + 1) * h, 0x9a); for (let y = 0; y < h; y++) raw[y * (w * 3 + 1)] = 0;
+  return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr),
+    chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]));
+}
+let wcIp = 0;
 const slowArg = process.argv.find((a) => a.startsWith("--listings-slow="));
 const SLOW = slowArg ? +slowArg.split("=")[1] : 0, DOWN = process.argv.includes("--listings-down");
 const listingsDB = (b) => ({ ...b, data: { ...b.data, overlay: async () => {
@@ -135,6 +156,38 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/api/tap") return send(res, req.method === "POST" ? await tapPost({ request: await toRequest(req, url), env: { __tapDb: tapDb } })
     : new Response(null, { status: 405 }));
   if (url.pathname === "/__taps") return asJSON(res, tapDb.taps);
+  if (WCODE && req.method === "POST" && url.pathname === "/api/account/code") {
+    const request = await toRequest(req, url);
+    let body = null; try { body = await request.clone().json(); } catch (_) { body = null; }
+    if (body && String(body.code || "").replace(/\s/g, "") === WCODE && /^[0-9a-f]{64}$/.test(String(body.challenge || ""))) {
+      const ch = await sha256(body.challenge), row = (backend.data.tables.get("codes") || []).find((r) => r.challenge_hash === ch);
+      const real = row ? lastCodeTo(row.email) : "";
+      if (real) return send(res, await handle(new Request(url, { method: "POST", headers: request.headers, body: JSON.stringify({ ...body, code: real }) }), { backend, origin }));
+    }
+    return send(res, await handle(request, { backend, origin }));
+  }
+  if (WCODE && url.pathname === "/__partial") {
+    const q = url.searchParams, npi = q.get("npi") || "", email = (q.get("email") || "").toLowerCase(), svc = makeService(backend, { origin });
+    const ctx = { ip: "192.0.2." + (1 + (wcIp++ % 250)) };
+    try {
+      const s = await svc.signup({ npi, email, specialty: "ir", agree: true, ...(q.get("from") ? { from: q.get("from") } : {}) }, ctx);
+      if (!s.challenge || s.signin || s.npi_taken) return asJSON(res, { error: "not_a_new_signup" });
+      const u = await svc.useCode({ challenge: s.challenge, code: lastCodeTo(email) }, ctx);
+      const acct = await svc.session(u.session);
+      const procs = (q.get("procs") || "").split(",").filter(Boolean);
+      if (procs.length) await svc.attest(acct, { agree: true, procedures: procs });
+      if (q.get("photo") === "1") await svc.uploadPhoto(acct, grayPng(320, 320), "image/png");
+      if (q.get("office") === "1") await svc.editProfile(await svc.session(u.session), { offices: [{ practice: "Lakeshore Test IR", street: "100 Test Plaza",
+        city: "Chicago", state: "IL", zip: "60611", phone: "3125550142" }] });
+      return asJSON(res, { url: "/__signed-in?t=" + u.session, level: acct.level });
+    } catch (e) { return asJSON(res, { error: e.code || e.message }); }
+  }
+  if (WCODE && url.pathname === "/__signed-in") {
+    const t = url.searchParams.get("t") || "";
+    if (!/^[0-9a-f]{64}$/.test(t)) { res.writeHead(400); res.end(); return; }
+    res.writeHead(302, { "Set-Cookie": `eo_session=${t}; Path=/api/account; HttpOnly; Secure; SameSite=Strict; Max-Age=7200`, Location: "/account/" });
+    res.end(); return;
+  }
   if (url.pathname.startsWith("/api/account/")) return send(res, await handle(await toRequest(req, url), { backend, origin, ...(seeded ? { now: seeded.env.now } : {}) }));
   if (seeded && url.pathname === "/__seed") return asJSON(res, seeded.cookies);
   // Job 25: the live overlay and public photos. --listings-slow=<ms> and --listings-down play a slow or failed database.
