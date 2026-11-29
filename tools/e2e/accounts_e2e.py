@@ -1132,10 +1132,15 @@ def live_run(cfg):
                 """Seconds until the public photo address answers `want` (a fresh browser each time), or None.
                 The route reads the database on every uncached request; its caches keep a copy at most 60 s."""
                 t0 = time.monotonic()
+                R["live"].setdefault("photo_polls", []); seen = []   # job platform-launch-0017: statuses seen, for a failure
                 while src and time.monotonic() - t0 < limit:
-                    if sp.request.get(base + src, headers=site.headers(), max_redirects=0).status == want:
+                    st = sp.request.get(base + src, headers=site.headers(), max_redirects=0).status
+                    seen.append([round(time.monotonic() - t0, 1), st])
+                    if st == want:
+                        R["live"]["photo_polls"].append({"want": want, "seen": seen[-3:]})
                         return round(time.monotonic() - t0, 1)
                     sp.wait_for_timeout(5000)
+                R["live"]["photo_polls"].append({"want": want, "seen": seen})
                 return None
             lcheck("live: the full-access photo is served before the hide", photo_status_until(200, 20) is not None)
             rc, _ = site.hand("--yes", "hide", npi)
@@ -1144,6 +1149,11 @@ def live_run(cfg):
             lcheck("live safety e: a hidden profile's photo is refused", gone is not None, gone)
             R["live"]["hidden_photo_seconds"] = gone
             rc, _ = site.hand("--yes", "unhide", npi)
+            try:
+                _, shown = site.hand("show", npi) if cfg.get("mode") == "live" else (None, "")   # job platform-launch-0017: read-only
+            except Exception:
+                shown = ""
+            R["live"]["after_unhide_show"] = [ln.strip()[:120] for ln in (shown or "").splitlines() if "hid" in ln.lower()][:3]
             lcheck("live: his unhide succeeds and the photo shows again", rc in (0, 3) and photo_status_until(200) is not None, rc)
             rc, _ = site.hand("--yes", "revoke", npi)
             lcheck("live safety d: the one-step inviter revoke on the NPI succeeds", rc in (0, 3), rc)
