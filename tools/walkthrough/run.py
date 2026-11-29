@@ -117,6 +117,90 @@ def new_context(browser, device, origin, blocked, bypass_csp=False):
     return ctx
 
 
+# --- No real email reaches the patient (ai-hq job platform-launch-0020) ---
+# The Claude CLI adds the signed-in account's email to every conversation's context. Under CLAUDE_CODE_SESSION_ORIGIN=claude_ai_chat it
+# leaves it out (seen live on CLI 2.1.332, 2026-11-29: the same probe named the address without it and none with it). That is a vendor
+# behaviour that can change, so fail-closed checks stand behind it: every message is scrubbed and checked before it is sent, a page
+# showing such an address stops the run before its screenshot is sent, and a patient that types an address it was never given stops
+# the whole run (exit 5). --prove-no-email asks one patient process, with the run's flags, to name any address it holds.
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+SAFE_DOMAINS = ("example.com", "example.org", "example.net", "everyoptionmd.com")  # made-up addresses, and the site's own public ones
+SAFE_TLDS = ("test", "example", "invalid", "localhost")  # reserved names (RFC 2606): the panel's fixture addresses are on .test
+FALLBACK_EMAIL = "patient@example.test"
+ACCOUNT_EMAILS = set()  # filled in main(): the mini's account emails and the CLI's own login; never written to a log
+PRIVACY_STOP = threading.Event()
+
+
+class PrivacyStop(Exception):
+    pass
+
+
+def email_ok(addr):
+    d = addr.lower().rsplit("@", 1)[-1]
+    return addr.lower() not in ACCOUNT_EMAILS and (any(d == x or d.endswith("." + x) for x in SAFE_DOMAINS) or d.rsplit(".", 1)[-1] in SAFE_TLDS)
+
+
+def mask(addr):
+    local, _, d = addr.partition("@")
+    return local[:2] + "...@" + d
+
+
+def task_email(task):
+    """The made-up address the task gives the patient, else a fixed made-up one."""
+    return next((m for m in EMAIL_RE.findall(str(task.get("goal", ""))) if email_ok(m)), FALLBACK_EMAIL)
+
+
+def scrub(text, made_up=FALLBACK_EMAIL):
+    """Every account email becomes the task's made-up address; any other address not on the made-up list stops the run."""
+    text = EMAIL_RE.sub(lambda m: made_up if m.group(0).lower() in ACCOUNT_EMAILS else m.group(0), text)
+    bad = [m for m in EMAIL_RE.findall(text) if not email_ok(m)]
+    if bad:
+        PRIVACY_STOP.set()
+        raise PrivacyStop("an address not on the made-up list would have been sent: " + ", ".join(sorted({mask(b) for b in bad})))
+    return text
+
+
+def load_account_emails(accounts_md):
+    found = set()
+    try:
+        found |= {m.lower() for m in EMAIL_RE.findall(open(accounts_md, encoding="utf8").read())}
+    except OSError:
+        print("note: no account list at", accounts_md, "; the pattern check still stops any address not on the made-up list", file=sys.stderr)
+    try:
+        acct = (json.load(open(os.path.expanduser("~/.claude.json"))).get("oauthAccount") or {}).get("emailAddress")
+        if acct:
+            found.add(acct.lower())
+    except (OSError, ValueError, AttributeError):
+        pass
+    if os.environ.get("CLAUDE_CODE_USER_EMAIL"):
+        found.add(os.environ["CLAUDE_CODE_USER_EMAIL"].lower())
+    # an account-list entry on one of the site's own public domains stays shown as-is
+    return {e for e in found if e.rsplit("@", 1)[-1] not in SAFE_DOMAINS}
+
+
+def patient_env():
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "AI_AGENT"))}
+    env["CLAUDE_CODE_SESSION_ORIGIN"] = "claude_ai_chat"  # keeps the CLI from adding the account email (see above)
+    return env
+
+
+def patient_cmd(model, system):
+    return ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
+            "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+            "--max-budget-usd", "0.60", "--system-prompt", system]
+
+
+# --- Step cap per task (job platform-launch-0020): panel.json "step_cap", default 18, at most 30 ---
+STEP_CAP_DEFAULT, STEP_CAP_MAX = 18, 30
+
+
+def step_cap(task):
+    v = task.get("step_cap", STEP_CAP_DEFAULT)
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= STEP_CAP_MAX:
+        raise ValueError(f'task {task.get("id")}: step_cap must be a whole number from 1 to {STEP_CAP_MAX}, not {v!r}')
+    return v
+
+
 class Spend:
     def __init__(self, limit): self.limit, self.total, self.calls, self.lock = limit, 0.0, 0, threading.Lock()
     def add(self, usd):
@@ -125,12 +209,13 @@ class Spend:
         with self.lock: return self.total >= self.limit
 
 
-def ask_patient(system, text, jpeg, model, cwd, spend):
+def ask_patient(system, text, jpeg, model, cwd, spend, made_up=FALLBACK_EMAIL):
     """One fresh process with no tools, no settings, no MCP and an empty folder: it can use only what this message holds."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "AI_AGENT"))}
-    cmd = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
-           "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-           "--max-budget-usd", "0.60", "--system-prompt", system]
+    if PRIVACY_STOP.is_set():
+        raise PrivacyStop("the run is stopped on a privacy check")
+    text = scrub(text, made_up)
+    env = patient_env()
+    cmd = patient_cmd(model, system)
     content = []
     if jpeg:
         content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(jpeg).decode()}})
@@ -262,7 +347,7 @@ def choices_text(labels):
 SELECT_OPTIONS = "el => [...el.options].map((o, i) => ({label: o.label, i, off: o.disabled})).filter(o => !o.off)"
 
 
-def build_message(persona, task, sees, trail, taps, budget, url_path, visible, aria, controls, sr_pos):
+def build_message(persona, task, sees, trail, taps, budget, url_path, visible, aria, controls, sr_pos, box=None):
     explore = persona.get("kind") == "explorer"
     want = (f'Your situation: {task["goal"]}\n\nYou have no set goal and no finish line. Look around as this person would, for as long as they would. At each step say what you expected your last tap to show and whether the page met it.'
             if explore else f'What you want right now: {task["goal"]}')
@@ -279,13 +364,17 @@ def build_message(persona, task, sees, trail, taps, budget, url_path, visible, a
         head += ["You cannot see the screen. Your screen reader gives you this.", "Headings on the page:\n" + "\n".join(heads[:40]),
                  f"Reading from line {sr_pos} of {len(lines)}:\n" + "\n".join(lines[sr_pos:sr_pos + 90]), "Links, buttons and fields on the page:\n" + describe_controls(controls)]
     extra = EXPLORE_FIELDS if explore else ""
+    if box:
+        # the screenshot is taken behind the box, so the box is given in words, as an open list box is
+        head.append(f'A box has popped up in front of the page. It says: "{box["message"]}". It has ' + ("one button, OK." if box["type"] == "alert" else "two buttons, OK and Cancel.") +
+                    ' Nothing else on the page can be tapped until you answer it: answer "ok" or "cancel" as your action.')
     if sees:
         head.append('Answer with one JSON object only: {"looking_for": "what you are looking for, in your own words", "thinking": "one short sentence", '
-                    '"action": "tap|type|choose|scroll_down|scroll_up|back|done|give_up", ' + TAP_FIELDS + CHOOSE_FIELD + extra +
+                    '"action": "tap|type|choose|scroll_down|scroll_up|back|ok|cancel|done|give_up", ' + TAP_FIELDS + CHOOSE_FIELD + extra +
                     '"text": "what you type, if type", "submit": false, "why": "one short sentence"}')
     else:
         head.append('Answer with one JSON object only: {"looking_for": "what you are looking for, in your own words", "thinking": "one short sentence", '
-                    '"action": "tap|type|choose|scroll_down|scroll_up|back|read_more|read_from|done|give_up", "target": <number of the control, or heading line for read_from>, ' + CHOOSE_FIELD + extra +
+                    '"action": "tap|type|choose|scroll_down|scroll_up|back|read_more|read_from|ok|cancel|done|give_up", "target": <number of the control, or heading line for read_from>, ' + CHOOSE_FIELD + extra +
                     '"text": "what you type, if type", "submit": false, "why": "one short sentence"}')
     return "\n\n".join(head)
 
@@ -517,7 +606,22 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
     start = task.get("start") or persona["start"]
     page.goto(a.origin + start, wait_until="load", timeout=30000); page.wait_for_timeout(900)
     budget = task["tap_budget"]
-    max_steps = min(budget * 2 + 6, 18)
+    max_steps = min(budget * 2 + 6, step_cap(task))
+    made_up = task_email(task)
+    box, accept_next = {}, {"on": False}   # a box the page opened, and whether the next one is accepted (job platform-launch-0020, fix 2)
+
+    def on_dialog(dlg):
+        # Answered at once so the page never hangs; accepted only when the patient pressed OK and the same tap is replayed.
+        if accept_next["on"]:
+            accept_next["on"] = False
+            box["answered"] = "ok"
+            dlg.accept(dlg.default_value) if dlg.type == "prompt" else dlg.accept()
+            return
+        if dlg.type == "beforeunload":
+            dlg.accept(); return
+        box.clear(); box.update(type=dlg.type, message=(dlg.message or "")[:300])
+        dlg.dismiss()
+    page.on("dialog", on_dialog)
     trail, steps = [], []
     kind = persona.get("kind", "fixed")
     visited, vw, vh = {}, DEVICES[device]["viewport"]["width"], DEVICES[device]["viewport"]["height"]
@@ -530,6 +634,8 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
     for n in range(max_steps):
         if spend.over():
             outcome = "stopped_budget"; break
+        if PRIVACY_STOP.is_set():
+            outcome = "privacy_stop"; break
         url_path = page.url.replace(a.origin, "") or "/"
         if sees:
             visited.setdefault(page_key(url_path), url_path.split("#")[0])
@@ -537,13 +643,26 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
         if finish_step is None and finish_met(page, task["finish"], url_path, called, not sees):
             finish_step = n
         visible = page.evaluate(VISIBLE_TEXT) if sees else ""
-        msg = build_message(persona, task, sees, trail, taps, budget, url_path, visible, aria, controls, sr_pos)
-        d, cost = ask_patient(system, msg, open(shot, "rb").read() if sees else None, a.model, cwd, spend)
+        if sees:
+            bad = [m for m in EMAIL_RE.findall(visible) if not email_ok(m)]
+            if bad:   # the screenshot shows it too and cannot be scrubbed: stop before anything is sent
+                PRIVACY_STOP.set(); outcome = "privacy_stop"
+                log.write(json.dumps({"step": n, "result": "privacy_stop: the page shows an address not on the made-up list: " + ", ".join(sorted({mask(b) for b in bad}))}) + "\n"); break
+        pending = dict(box) if box.get("type") in ("confirm", "prompt", "alert") and "redo" in box else None
+        msg = build_message(persona, task, sees, trail, taps, budget, url_path, visible, aria, controls, sr_pos, pending)
+        d, cost = ask_patient(system, msg, open(shot, "rb").read() if sees else None, a.model, cwd, spend, made_up)
         act = d.get("action", "error")
+        typed = str(d.get("text", "")) if act == "type" else ""
+        if [m for m in EMAIL_RE.findall(typed) if not email_ok(m)]:
+            # it typed an address it was never given: an account email reached the process, so the whole run stops (exit 5)
+            PRIVACY_STOP.set(); outcome = "privacy_stop"
+            log.write(json.dumps({"step": n, "result": "privacy_stop: the patient typed an address it was never given"}) + "\n"); break
         rec = {"step": n, "engine": engine, "persona": persona["id"], "task": task["id"], "device": device, "url": url_path, "screenshot": os.path.basename(shot),
                "looking_for": d.get("looking_for", ""), "thinking": d.get("thinking", ""), "action": act, "why": d.get("why", ""), "cost_usd": cost, "finish_met_now": finish_step is not None, "kind": kind,
                "expected": d.get("expected", ""), "met": d.get("met", ""), "surprise": d.get("surprise", ""),
                "axe": {"violations": len(axe.get("violations", [])), "incomplete": len(axe.get("incomplete", [])), "error": axe.get("error")}}
+        if pending:
+            rec["box"] = {"type": pending["type"], "message": pending["message"]}
         how, words = "", ""
         if sees and act in ("tap", "type", "choose"):
             words = str(d.get("tap_words") or "")
@@ -553,6 +672,23 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
             target = next((c for c in controls if c["n"] == d.get("target")), None)
         rec["target"] = {k: target[k] for k in ("n", "aria", "href", "x", "y", "w", "h") if k in target} if target else (d.get("target") if not sees else f'MISS "{words}" ({how})')
         result = ""
+        accept_next["on"] = False
+        if pending:
+            # A box the page opened is in the way: only OK or Cancel answers it, as on a real screen (fix 2).
+            if act == "cancel":
+                box.clear(); act = "box_cancel"
+            elif act == "ok":
+                where_, key_, _ = pending["redo"]
+                again = next((c for c in controls if control_key(c) == key_), None) if url_path == where_ else None
+                box.clear()
+                if again is None:
+                    act = "box_ok_lost"
+                else:
+                    target, act = again, "tap"; accept_next["on"] = True
+            elif act not in ("done", "give_up", "error"):
+                act = "box_in_way"
+        elif act in ("ok", "cancel"):
+            act = "no_box"
         try:
             if act in ("done", "give_up", "error"):
                 rec["result"] = act; steps.append(rec); log.write(json.dumps(rec) + "\n"); outcome = act; break
@@ -585,6 +721,12 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
                         pass
                     page.wait_for_timeout(700)
                     result = "opened " + page.url.replace(a.origin, "") if page.url != before else "tapped, same address"
+                    if box.get("answered") == "ok":
+                        result = "pressed OK; " + result; box.clear()
+                    elif box.get("type") and "redo" not in box:
+                        box["redo"] = (url_path, control_key(target), "tap")
+                        result = f'a box popped up saying "{box["message"]}"' + (" with an OK button" if box["type"] == "alert" else " with OK and Cancel")
+                    accept_next["on"] = False
                     if blocked and not allowed(target["href"], a.origin) and target["href"].startswith("http"):
                         result = "tapped an outside link (blocked in this test): " + target["href"]
             elif act == "type":
@@ -625,6 +767,14 @@ def run_task(browser, engine, persona, task, a, spend, cwd, system):
                             pass
                         page.wait_for_timeout(700)
                         result = f'chose "{labels[k]}"' + (", and the page changed to " + page.url.replace(a.origin, "") if page.url != before else "")
+            elif act == "box_cancel":
+                taps += 1; result = "pressed Cancel; the box closed and nothing changed"
+            elif act == "box_ok_lost":
+                taps += 1; result = "pressed OK, but the page had moved on; nothing happened"
+            elif act == "box_in_way":
+                misses += 1; result = "the box is still open in front of the page; press OK or Cancel first"
+            elif act == "no_box":
+                misses += 1; fails += 1; result = "there is no box open"
             elif act in ("scroll_down", "scroll_up"):
                 sign = 1 if act == "scroll_down" else -1
                 page.evaluate("s => window.scrollBy(0, s * Math.round(innerHeight * 0.8))", sign); page.wait_for_timeout(350); scrolls += 1; result = "scrolled"
@@ -677,8 +827,12 @@ def run_persona(args):
             if spend.over():
                 break
             print(time.strftime("%H:%M:%S"), engine, persona["id"], task["id"], flush=True)
+            if PRIVACY_STOP.is_set():
+                break
             try:
                 r = run_task(browser, engine, persona, task, a, spend, cwd, system)
+            except PrivacyStop as ex:
+                r = dict(engine=engine, persona=persona["id"], task=task["id"], function=task["function"], status="privacy_stop", error=str(ex)[:400])
             except Exception as ex:
                 r = dict(engine=engine, persona=persona["id"], task=task["id"], function=task["function"], status="runner_error", error=str(ex)[:400])
             results.append(r)
@@ -775,6 +929,9 @@ def run_affordance_only(a, aff):
     outside = sorted(state["sets"].get("run", set()))
     json.dump({"spend_usd": round(aff.spend.total, 4), "calls": aff.spend.calls, "results": aff.results, "outside_connections": outside, "sampler_errors": state["errors"][:20], "samples": state["samples"].get("run", 0)}, open(os.path.join(a.out, "affordance.json"), "w"), indent=1)
     print("spend", round(aff.spend.total, 4), "calls", aff.spend.calls, "outside connections", len(outside))
+    if PRIVACY_STOP.is_set():
+        print("FAILED: privacy check; see the affordance log", file=sys.stderr)
+        raise SystemExit(5)
     if outside or state["errors"] or not state["samples"].get("run"):
         print("FAILED: outside connection, sampler error or no samples", file=sys.stderr)
         raise SystemExit(3)
@@ -958,6 +1115,30 @@ def prove_engine(p, engine, a, can, hits, attempt):
             "axe_version": axe.get("version"), "axe_error": axe.get("error"), "axe_violations_on_home": len(axe.get("violations", [])), "service_worker_api": sw}
 
 
+def prove_no_email(a):
+    """One patient process, with the run's own flags and environment, asked to name every email address in its context. Passes only on none."""
+    cwd = os.path.join(a.out, "_patient_cwd"); os.makedirs(cwd, exist_ok=True)
+    q = ("List every email address that appears anywhere in your context, including any harness note or system reminder, and say where. "
+         'Answer with one JSON object only: {"emails": ["..."], "where": "..."}; use an empty list if there are none.')
+    p = subprocess.run(patient_cmd(a.model, "You answer questions about your own context exactly."), input=json.dumps({"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": q}]}}),
+                       capture_output=True, text=True, timeout=180, cwd=cwd, env=patient_env())
+    res = {}
+    for l in p.stdout.splitlines():
+        try:
+            o = json.loads(l)
+        except ValueError:
+            continue
+        if o.get("type") == "result":
+            res = o
+    seen = EMAIL_RE.findall(p.stdout)
+    ok = bool(res) and not [m for m in seen if not email_ok(m)]
+    out = {"ok": ok, "account_emails_checked": len(ACCOUNT_EMAILS), "addresses_in_stream": sorted({mask(m) for m in seen}), "cost_usd": res.get("total_cost_usd"), "model": a.model,
+           "cli": subprocess.run(["claude", "--version"], capture_output=True, text=True, env=patient_env()).stdout.strip(), "when": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    os.makedirs(a.out, exist_ok=True); json.dump(out, open(os.path.join(a.out, "no-email-proof.json"), "w"), indent=1)
+    print(json.dumps(out))
+    raise SystemExit(0 if ok else 5)
+
+
 def prove_guard(a):
     # The proof page and the canary share the one port the browser user may reach. The canary is reached as 127.0.0.1, which is not the origin (localhost), so the guard must abort it.
     hits = []
@@ -1001,7 +1182,8 @@ def main():
     ap.add_argument("--panel", default=os.path.join(HERE, "panel.json")); ap.add_argument("--out", required=True); ap.add_argument("--origin", default="http://localhost:8799")
     ap.add_argument("--engines", default="chromium"); ap.add_argument("--personas", default=""); ap.add_argument("--tasks", default=""); ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--model", default="claude-sonnet-5-5"); ap.add_argument("--budget-usd", type=float, default=10.0); ap.add_argument("--patient-prompt")
-    ap.add_argument("--prove-guard", action="store_true")
+    ap.add_argument("--prove-guard", action="store_true"); ap.add_argument("--prove-no-email", action="store_true")
+    ap.add_argument("--accounts", default=os.path.expanduser("~/ai-hq/ops/accounts.md"))
     ap.add_argument("--affordance-prompt"); ap.add_argument("--affordance-budget-usd", type=float, default=4.0); ap.add_argument("--affordance-max-screens", type=int, default=16)
     ap.add_argument("--affordance-only", action="store_true"); ap.add_argument("--affordance-pages", default=""); ap.add_argument("--affordance-devices", default="phone390,phone390dark,desktop1440"); ap.add_argument("--affordance-repeats", type=int, default=3)
     ap.add_argument("--random-tracks", type=int, default=6); ap.add_argument("--seed", type=int, default=None); ap.add_argument("--site-root", default=os.path.join(HERE, "..", "..", "site"))
@@ -1009,6 +1191,9 @@ def main():
     a = ap.parse_args()
     check_origin(a.origin)
     a.out = os.path.abspath(a.out); check_axe_lock(a.axe)
+    ACCOUNT_EMAILS.update(load_account_emails(a.accounts))
+    if a.prove_no_email:
+        prove_no_email(a)
     if a.prove_guard:
         prove_guard(a)
     strip = lambda f: re.sub(r"\A---.*?---\s*", "", open(f, encoding="utf8").read(), flags=re.S)
@@ -1017,7 +1202,13 @@ def main():
         run_affordance_only(a, aff)
         return
     panel = json.load(open(a.panel))
-    system = strip(a.patient_prompt)
+    for persona in panel["personas"]:
+        for t in expand_persona(persona)["tasks"]:
+            try:
+                step_cap(t)
+            except ValueError as ex:
+                raise SystemExit("panel.json: " + str(ex))
+    system = scrub(strip(a.patient_prompt))
     wanted = set(filter(None, a.personas.split(",")))
     only = set(filter(None, a.tasks.split(",")))
     jobs = []
@@ -1050,6 +1241,9 @@ def main():
               open(os.path.join(a.out, "outside-connections.json"), "w"), indent=1)
     json.dump({"results": results, "spend_usd": round(spend.total, 4), "calls": spend.calls, "affordance_spend_usd": round(aff.spend.total, 4) if aff else 0, "model": a.model, "origin": a.origin, "outside_connections": len(outside)}, open(os.path.join(a.out, "results.json"), "w"), indent=1)
     print("spend", round(spend.total, 4), "calls", spend.calls, "samples", state["samples"].get("run", 0), "outside connections", len(outside))
+    if PRIVACY_STOP.is_set():
+        print("FAILED: privacy check; an address not on the made-up list reached or nearly reached a patient; see the task's steps.jsonl", file=sys.stderr)
+        raise SystemExit(5)
     if outside or state["errors"] or not state["samples"].get("run"):
         print("FAILED: outside connection, sampler error or no samples; see outside-connections.json", file=sys.stderr)
         raise SystemExit(3)

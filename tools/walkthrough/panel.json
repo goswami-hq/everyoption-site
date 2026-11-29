@@ -967,6 +967,7 @@
       "save"
      ],
      "tap_budget": 18,
+     "step_cap": 30,
      "finish": {
       "text_re": "Lakeshore Vascular",
       "selector": "#insurance-form:has(input[value='Medicare'][checked]):has(input[value='Aetna'][checked])"
