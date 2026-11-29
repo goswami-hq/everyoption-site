@@ -698,6 +698,14 @@ class LiveSite:
         return self._open(urllib.request.Request(url, None if body is None else json.dumps(body).encode(),
                           {"apikey": self.cfg["supabase_key"], "Content-Type": "application/json", "Prefer": "return=representation"}, method=method))
 
+    def photo_src(self):
+        """Job platform-launch-0017: the public address of the card's current photo, from the test project's profile
+        row. The card on the search page comes from the live listings, cached up to 60 s, so after a replace it can
+        still name the first photo, whose address stops working when that cache ends (seen twice on staging)."""
+        rows = self._rest("GET", f"profiles?select=photo_key&npi=eq.{self.cfg['npi']}") or []
+        m = re.match(r"^(\d{10})/([0-9a-f]+)\.(jpg|png|webp)$", (rows[0].get("photo_key") or "") if rows else "")
+        return f"/api/photo/{m.group(1)}-{m.group(2)}.{m.group(3)}" if m else ""
+
     def account_id(self):
         rows = self._rest("GET", f"accounts?select=id&npi=eq.{self.cfg['npi']}") or []
         return rows[0]["id"] if rows else None
@@ -1117,6 +1125,9 @@ def live_run(cfg):
             src = q.locator("section.tier-a li.card", has_text=f"{first} {last}").locator("img.photo")
             src = src.first.get_attribute("src") if src.count() else ""
             done_search()
+            cur = site.photo_src() if hasattr(site, "photo_src") else ""   # job platform-launch-0017: the current photo
+            R["live"]["card_src_current"] = (src == cur) if cur else None
+            src = cur or src
             m = re.match(r"^/api/photo/(\d{10})-([0-9a-f]+)\.(jpg|png|webp)$", src or "")
             # 5 the public key reads no table and no photo (checked here, while test rows and a photo exist)
             ok, detail = site.public_key_blocked(pg, f"{m.group(1)}/{m.group(2)}.{m.group(3)}" if m else "none")
