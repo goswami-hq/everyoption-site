@@ -164,11 +164,11 @@ class PatternTest(unittest.TestCase):
                 continue
             want = condition.finder_names(c)
             hub = condition.registry.BY_KEY[c["finder"]]["hub_label"].removesuffix(" doctors")
-            self.assertEqual(want.lower(), (condition.FINDER_WHO + hub).lower())
+            self.assertEqual(want.lower(), (condition.FINDER_WHO + hub + condition.FINDER_TAIL).lower())
             errs = self.site((f"{slug}/index.html", f'<p class="find-proc">{want}</p>', ""))
             self.assertTrue(any(f"{slug} simple: the finder does not name its procedure" in e for e in errs), errs)
-        errs = self.site(("fibroids/index.html", '<p class="find-proc">Interventional radiologists who perform fibroid embolization</p>',
-                          '<p class="find-proc">Interventional radiologists who perform knee embolization</p>'))
+        errs = self.site(("fibroids/index.html", '<p class="find-proc">Doctors near you who do fibroid embolization (interventional radiologists)</p>',
+                          '<p class="find-proc">Doctors near you who do knee embolization (interventional radiologists)</p>'))
         self.assertTrue(any("fibroids simple: the finder does not name its procedure" in e for e in errs), errs)
 
     def test_every_option_find_block_names_its_procedure(self):

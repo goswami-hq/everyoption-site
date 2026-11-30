@@ -63,7 +63,7 @@ test("the hemorrhoid page has the ZIP finder, its button in the lead option, kee
 
 test("home: Bleeding hemorrhoids is a normal row with its count, and the ZIP dropdown offers it", () => {
   const home = read("index.html");
-  assert.match(home, new RegExp(`<li class="t-hem"><a href="/hemorrhoids/"[^>]*><strong>Bleeding hemorrhoids</strong><span class="proc">Hemorrhoid artery embolization \\(HAE\\)</span><span class="count">${HAE.people.length} doctors listed</span>`));
+  assert.match(home, new RegExp(`<li class="t-hem"><a href="/hemorrhoids/"[^>]*><strong>Bleeding hemorrhoids</strong>(?:<span class="benefit">[^<]*</span>)?<span class="proc">Hemorrhoid artery embolization \\(HAE\\)</span><span class="count">${HAE.people.length} doctors listed</span>`));
   assert.doesNotMatch(home, /Doctor list coming/);
   const opts = [...home.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(opts.at(-1), ["/hemorrhoids/", "Bleeding hemorrhoids"]);

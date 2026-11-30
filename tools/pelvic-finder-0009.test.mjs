@@ -56,7 +56,7 @@ test("the finder script shows the same Confirmed by physician box for any proced
 
 test("home: the condition card opens the finder with its count, and the ZIP dropdown offers it", () => {
   const home = read("index.html");
-  assert.match(home, new RegExp(`<li class="t-cpp"><a href="/chronic-pelvic-pain/" data-compare='/chronic-pelvic-pain/every-option/'><strong>Chronic pelvic pain</strong><span class="proc">Pelvic vein embolization and stenting</span><span class="count">${PELVIC.people.length} doctors listed</span>`));
+  assert.match(home, new RegExp(`<li class="t-cpp"><a href="/chronic-pelvic-pain/" data-compare='/chronic-pelvic-pain/every-option/'><strong>Chronic pelvic pain</strong>(?:<span class="benefit">[^<]*</span>)?<span class="proc">Pelvic vein embolization and stenting</span><span class="count">${PELVIC.people.length} doctors listed</span>`));
   const opts = [...home.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(opts[3], ["/chronic-pelvic-pain/", "Chronic pelvic pain"]);   // hemorrhoids after it since job 0029
   assert.equal(opts.length, 5);

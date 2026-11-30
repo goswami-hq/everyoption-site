@@ -141,7 +141,10 @@ def run():
                 check(f"{tag}: one Find a doctor bar", bar.count() == 1)
                 check(f"{tag}: bar hidden while the finder is visible", not bar.is_visible())
                 pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); pg.wait_for_timeout(300)
-                check(f"{tag}: bar shows once the finder scrolls away", bar.is_visible())
+                # desktop: the finder column follows the reader (outside feedback batch, his yes 2026-11-30), so the bar
+                # is needed only once the finder is really off screen
+                fin = pg.evaluate("(() => { const r = document.getElementById('finder').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })()")
+                check(f"{tag}: bar shows once the finder scrolls away", bar.is_visible() or fin)
                 if bar.is_visible():
                     bb = bar.bounding_box()
                     check(f"{tag}: bar at least 44 px tall and inside the screen", bb["height"] >= 44 and bb["x"] >= 0 and bb["x"] + bb["width"] <= w, bb)

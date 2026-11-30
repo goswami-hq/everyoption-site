@@ -6,6 +6,7 @@
     ],
     "card": {
       "name": "Fibroids",
+      "benefit": "Shrinks fibroids without surgery",
       "line": "Uterine fibroid embolization (UFE)",
       "color": "ufe"
     },
@@ -27,6 +28,7 @@
     ],
     "card": {
       "name": "Enlarged prostate",
+      "benefit": "Shrinks an enlarged prostate without surgery",
       "line": "Prostate artery embolization (PAE)",
       "color": "pae"
     },
@@ -48,6 +50,7 @@
     ],
     "card": {
       "name": "Arthritis pain",
+      "benefit": "Eases knee arthritis pain",
       "line": "Genicular (knee) artery embolization (GAE)",
       "color": "gae"
     },
@@ -69,6 +72,7 @@
     ],
     "card": {
       "name": "Chronic pelvic pain",
+      "benefit": "Treats swollen or narrowed pelvic veins that cause pain",
       "line": "Pelvic vein embolization and stenting",
       "color": "cpp"
     },
@@ -90,6 +94,7 @@
     ],
     "card": {
       "name": "Bleeding hemorrhoids",
+      "benefit": "Stops hemorrhoid bleeding without surgery",
       "line": "Hemorrhoid artery embolization (HAE)",
       "color": "hem"
     },

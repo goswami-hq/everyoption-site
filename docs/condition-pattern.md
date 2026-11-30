@@ -235,7 +235,11 @@ scrolled to the top, in light and dark.
   doctors <near City> do <ABBR>?": the "Confirmed by physician" box (shown even at 0, the same as the ZIP search, his
   words 2026-11-05, L475: "they should have the same confirmed by physician 0 nearby box"), then Likely; town groups
   (5 or more towns) with jump links; own-ZIP link; "Is <ABBR> right for me?" with both condition links and the coverage
-  link; other procedures here; nearby cities; "A blank is not a no"; listings date and "Page last reviewed".
+  link; other procedures here; nearby cities; "A blank is not a no", whose first line is "If a doctor isn't listed, they
+  may still do it."; listings date and "Page last reviewed". A city with local notes: the jump row on top, then the
+  doctor list, then "Where these doctors are listed", then the insurance section (doctors before insurance since
+  2026-11-30; the jump row keeps insurance one tap away). "Details not confirmed by these doctors. Check with the office
+  before you go." is said once, in the Likely group's line, not on each city card (outside feedback batch, his yes 2026-11-30: "I'm fine w everything except the arthritis pain ; that should stay general because eventually we will expand to other joints").
 - **First screen at 390 x 844 (`first-screen`):** H1 and the answer.
 - **Cards:** see "Doctor cards" below. Every card is on the page with JavaScript off (node `cities-job42.test.mjs`,
   `cities-facts-towns.test.mjs`).
@@ -314,8 +318,8 @@ scrolled to the top, in light and dark.
 - **Where the links go** (L583): simple page (lead option), every-option page (under the lead heading and at the
   option's end, contents list), city pages (after the answer and in "Is <ABBR> right for me?"), finder results (above
   the list), profiles (under plans), home (under the condition list, to the hub), footer ("Insurance coverage") and the
-  wide-screen menu. Not in the phone menu (his words 2026-11-08 22:27 CT, L584: "Leave it for now but park it as a
-  possible to do item to revisit"; `first-screen`).
+  wide-screen menu, and the phone menu too (outside feedback batch, his yes 2026-11-30; this replaces "Leave it for now
+  but park it as a possible to do item to revisit", his words 2026-11-08 22:27 CT, L584; `first-screen`).
 
 ### 7. Directory `/doctors/` and A to Z `/doctors/<letter>/`
 
@@ -339,13 +343,15 @@ review before launch.
   know." (his words 2026-11-01); the line saying what the listed doctors' procedures are, fit for every image-guided
   treatment, not only embolization (his words 2026-11-07, L537: "Currently it's mostly embolization, but for pelvic pain
   we also stent"); the ZIP finder with the condition dropdown; "Choose a condition" (`id="conditions"`, the menu's
-  target) with one card per condition (name, procedure subline, "<n> doctors listed" or "Doctor list coming"); "And more
-  options coming soon."; the insurance hub link (`pattern`); "Who runs this"; "How it works"; footer.
+  target) with one card per condition (name; a benefit line on top, `card.benefit` in `content/conditions.json`; the full
+  procedure name below it, smaller; "<n> doctors listed" or "Doctor list coming"); "And more options coming soon."; the
+  one-line "What is embolization?" (agreed list line 72); the insurance hub link (`pattern`); "Who runs this"; "How it works"; footer.
 - **Banner:** the ride film, dark in every theme, no labels, no replay control (his 7B, 2026-11-09 19:22 CT, L618;
   `pattern`, `first-screen`). Condition banners keep their own replay. Banners keep their current story and layout; only
   the art style moves toward the brand (his words 2026-11-09, L594: "I like the banners as they are currently").
-- **Card names:** "Fibroids", "Enlarged prostate", "Arthritis pain" with the subline "Genicular (knee) artery
-  embolization (GAE)" (his words 2026-11-04, L419 and L420), "Chronic pelvic pain" (his words 2026-11-04, L426). A card
+- **Card names:** "Fibroids", "Enlarged prostate", "Arthritis pain" (stays general: other joints will come, his words
+  2026-11-30) with the benefit line "Eases knee arthritis pain" and, below it, "Genicular (knee) artery
+  embolization (GAE)" (his words 2026-11-04, L419 and L420; card layout from the outside feedback batch 2026-11-30), "Chronic pelvic pain" (his words 2026-11-04, L426). A card
   opens its simple page; a condition with a comparison page carries `data-compare` for the Conditions loop (node
   `walkthrough-fixes.test.mjs`).
 
@@ -358,8 +364,9 @@ review before launch.
 - **Header and menu.** Logo to home; six items in this order: Home, Conditions, Insurance, Directory, How we know, For
   physicians (`pattern`). "Conditions" goes to `/#conditions`; from a condition's simple page it goes to
   `/?from=<slug>#conditions`, which marks that condition's card so the reader is not sent back to the same page
-  (walkthrough fix 4, L601; `pattern`, node `walkthrough-fixes.test.mjs`). On phones under 560 px the Insurance item is
-  hidden and the other five sit on one row (L584; `first-screen`). The physician entry is a clear item at the top (his
+  (walkthrough fix 4, L601; `pattern`, node `walkthrough-fixes.test.mjs`). On phones every item shows, Home and Insurance
+  included, in at most two centred rows, each link 44 px tall (outside feedback batch, his yes 2026-11-30; it replaces
+  the L584 rule that hid Insurance and Home; `first-screen`). The physician entry is a clear item at the top (his
   words 2026-11-03: "a clear page at the top that physicians can click on").
 - **Videos and channel icons** (ai-hq job platform-web-design-0019; his words 2026-11-16 22:48 CT: "Build it on the
   site"). "Videos" (`/videos/`) sits before About only while a film in `content/videos.toml` has a YouTube ID; hidden
@@ -390,6 +397,18 @@ review before launch.
   `projects/platform/design/knee-compare-link-2026-11-09/`). City pages: "Compare <procedure> with …" where an
   every-option page exists (`OPTIONS_OF`, `COMPARE_LINK` in `lib/cities.mjs`).
 - **At-a-glance table and view.** See the every-option page.
+- **One look across pages** (outside feedback batch, his yes 2026-11-30). *Search forms:* every search box and select
+  is 48 px tall with 12 px corners; every search button is the same 48 px pill in one action colour (`--action`, the
+  site's terracotta; dark mode its light tint), on every page including the home hero and the condition pages; the
+  first-visit notice's OK uses the same colour. On phones the ZIP box is wide enough for its whole hint. *Text sizes:*
+  body 18 px, line height 1.6; lede 19 px on phones, 20 px on desktop (`.lede`; the condition finder intro 18 to 20 px);
+  small print 15 px. *Main width:* wide pages (home, condition simple pages) share the header's edges (max 1,440 px,
+  side gutter `--gut`); reading pages keep the 860 px column; the every-option page keeps its 39 rem reading column.
+  *Condition strip on phones:* one row that scrolls sideways edge to edge, full names, no wrapping; the current tab
+  starts in view; names never shortened. *Condition pages on desktop:* the finder column follows the reader down the
+  page (sticky to the bottom of the screen) instead of leaving an empty left column. *Digits:* plain zeros (the ten
+  digits come from Instrument Sans; Atkinson Hyperlegible Next has only a slashed zero). *Videos:* titles are never cut;
+  topic chips show only when there are at least 3 topics; dates are written out ("November 27, 2026").
 - **Finder.** ZIP box, distance, "Find doctors". After a search the page scrolls to the results; the results lead with
   the doctors, the "See all treatment options" link comes after the list (walkthrough fix 3, L601), and the sticky "Find
   a doctor" bar never covers the first card. Groups in this order: "Confirmed by physician" (shown even when empty:
@@ -414,7 +433,8 @@ review before launch.
     row has one (`src-assets/finder.js`, `lib/cities.mjs`, `lib/directory.mjs`), so the rule is kept at data entry: a
     street goes into an office row only with its source. Not checked;
   - every Likely and nearby card carries the same one line and no qualifier of its own: "Details not confirmed by this
-    doctor. Check with the office before you go." (his yes 2026-11-04, L413; node `directory-job27.test.mjs`);
+    doctor. Check with the office before you go." (his yes 2026-11-04, L413; node `directory-job27.test.mjs`); on city
+    pages it is said once above the Likely group instead (2026-11-30);
   - buttons "Call <phone>" and "Doctor's website ↗" (screen readers: "Doctor's website, opens in a new tab"; opens a new
     tab; his words 2026-11-09 21:42 CT, L620: "Item 3. Doctor's website"; `pattern` and node
     `doctor-site-label.test.mjs` on the three files that write it, `first-screen` on a city page);
@@ -466,7 +486,7 @@ Exact strings; change one only on his word, then update the code and this table 
 | "See all treatment options" | after finder results | `src-assets/finder.js` |
 | "What is <procedure>?", "How well does it work?", "Side effects" | lead option | `tools/condition.py` |
 | "Your other <condition> treatment options" | simple page | condition toml `options_heading` (the condition words are `content/conditions.json` `text`; pelvic "chronic pelvic pain" since 2026-11-14, his call 9) |
-| "Doctors who perform <procedure>" | simple page finder, the line under "Find a doctor near you" | `tools/condition.py finder_names` from `content/procedures.json` `hub_label` (his call 12, 2026-11-14; `pattern` fails a finder without it) |
+| "Doctors near you who do <procedure> (interventional radiologists)" (2026-11-30) | simple page finder, the line under "Find a doctor near you" | `tools/condition.py finder_names` from `content/procedures.json` `hub_label` (his call 12, 2026-11-14; `pattern` fails a finder without it) |
 | "Find a <procedure> doctor" / "<Procedure> doctors by city" | every-option find-a-doctor block | options toml `find_heading` / `city_link` (`pattern` checks the heading names the procedure's `hub_label` words and the link reads "`hub_label` by city") |
 | "Medicines", "Less invasive treatments", "Surgery" | option groups | condition toml (his words 2026-11-01, L321) |
 | "When to see a doctor", "Common symptoms" | the box | `tools/condition.py what_box` |

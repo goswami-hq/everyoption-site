@@ -138,8 +138,11 @@ def run(b, width, scheme, theme):
     same = pg.evaluate("""() => [...document.querySelectorAll('li.card')].map(c => ({
       conf: c.classList.contains('card-confirmed'), line: (c.querySelector('.confirm-office') || {}).textContent || '',
       extra: c.querySelectorAll('.where .label, .from-account').length }))""")
-    check(f"{tag}: every likely card has the one confirm line and no qualifier of its own; confirmed cards have neither",
-          all((x["line"] == "" if x["conf"] else x["line"] == "Details not confirmed by this doctor. Check with the office before you go.") and x["extra"] == 0 for x in same), same[:3])
+    # outside feedback batch item 12 (his yes 2026-11-30): city pages say the line once above the Likely group instead
+    group = pg.evaluate("""() => ((document.querySelector('section.tier-b') || {}).textContent || '').includes('Details not confirmed by these doctors. Check with the office before you go.')""")
+    LINE = "Details not confirmed by this doctor. Check with the office before you go."
+    check(f"{tag}: every likely card has the one confirm line (or the Likely group has it once) and no qualifier of its own; confirmed cards have neither",
+          all((x["line"] == "" if x["conf"] or group else x["line"] == LINE) and x["extra"] == 0 for x in same), same[:3])
     split = pg.evaluate("""(() => [...document.querySelectorAll('li.card a[href^="tel:"]')].filter(a => a.getClientRects().length > 1)
         .map(a => a.textContent))()""")
     check(f"{tag}: no phone number breaks across lines", not split, split[:3])

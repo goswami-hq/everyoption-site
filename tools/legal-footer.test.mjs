@@ -17,7 +17,7 @@ const ASSETS = { async fetch(req) {
   try { return new Response(readFileSync(new URL("." + new URL(req.url).pathname, SITE)), { status: 200 }); }
   catch (_) { return new Response("", { status: 404 }); }
 } };
-const DISCLOSURE = "Every Option is run by a practicing interventional radiologist. Listings are free, and no one can pay to be listed, ranked higher, or sent patients.";
+const DISCLOSURE = "Every Option is run by a practicing doctor who does these treatments (an interventional radiologist). Listings are free, and no one can pay to be listed, ranked higher, or sent patients.";
 const LINKS = ['<a href="/terms/">Terms of use</a>', '<a href="/privacy/">Privacy</a>', '<a href="/physician-terms/">Physician terms</a>'];
 const FINDER_LINE = 'By searching you agree to our <a href="/terms/">Terms</a>.';
 

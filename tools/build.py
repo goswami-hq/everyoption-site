@@ -23,7 +23,7 @@ import trail
 import videos
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
-DISCLOSURE = ("Every Option is run by a practicing interventional radiologist. Listings are free, and no one can pay "
+DISCLOSURE = ("Every Option is run by a practicing doctor who does these treatments (an interventional radiologist). Listings are free, and no one can pay "
               "to be listed, ranked higher, or sent patients.")
 CONTACT = "errors@everyoptionmd.com"
 NOTICE_JS = "/assets/notice.js"   # src-assets/notice.js
@@ -185,8 +185,11 @@ def fork(keys):
 
 # agreed list item 7 (his words 2026-11-07: stents, ablation, TARE and -plasty are coming, so one line for every
 # image-guided treatment, not an embolization definition): true of UFE, PAE, GAE, pelvic vein embolization and stenting.
-HOME_HOW = ("The procedures our listed doctors perform work from inside the body, guided by imaging, through a tiny skin "
-            "nick instead of a surgical cut.")
+# Outside feedback batch item 7 (his yes 2026-11-30, replacing the 2026-11-07 line): concrete words, the contrast kept.
+HOME_HOW = ("Doctors use live X-ray or ultrasound pictures to guide a thin tube through a tiny skin nick, instead of a "
+            "surgical cut.")
+# Outside feedback batch item 10 (his yes 2026-11-30): the agreed one-line definition (agreed list line 72, 2026-11-07).
+EMBO_LINE = "Embolization treats the problem from inside a blood vessel, through a tiny skin nick."
 ORG_ID = ORIGIN + "/#organization"
 
 
@@ -209,6 +212,13 @@ def logo_file():
     return svg.replace('class="logo-disc"', 'class="logo-disc" fill="#2f5d50"').replace('class="logo-hole"', 'class="logo-hole" fill="#f0a04b"')
 
 
+def benefit_of(c, tag="span"):
+    """Outside feedback batch item 3 (his yes 2026-11-30): what the treatment does, on top; the full procedure name stays
+    below it (his 2026-11-04 GAE line included). The card name itself is unchanged ("Arthritis pain" stays general)."""
+    b = c["card"].get("benefit")
+    return f'<{tag} class="benefit">{e(b)}</{tag}>' if b else ""
+
+
 def home():
     COUNTS = {k: sum(json.load(open(os.path.join(SITE, "data", k + ".json"), encoding="utf-8"))["counts"].values()) for k in PROCS}
     # One tap to the finder (his yes, 2026-11-02): a condition with an education page opens it, finder first.
@@ -216,7 +226,7 @@ def home():
     def row(c, k):
         slug = c["slug"]
         compare = condition.load(slug).get("options_page", "") if slug in condition.slugs() else ""
-        return (f'<li class="t-{c["card"]["color"]}"><a href="/{slug}/"{f" data-compare={compare!r}" if compare else ""}><strong>{e(c["card"]["name"])}</strong><span class="proc">{e(c["card"]["line"])}'
+        return (f'<li class="t-{c["card"]["color"]}"><a href="/{slug}/"{f" data-compare={compare!r}" if compare else ""}><strong>{e(c["card"]["name"])}</strong>{benefit_of(c)}<span class="proc">{e(c["card"]["line"])}'
                 f'</span><span class="count">{COUNTS.get(k, 0)} doctors listed</span></a></li>')
     rows = "".join(row(c, p["key"]) for c, p, _ in registry.condition_rows() if p)
     # Conditions with a page but no doctor list yet (job platform-main-0024; his words 2026-11-07: "get the chronic pelvic
@@ -246,6 +256,7 @@ def home():
 <h2 id="conditions">Choose a condition</h2>
 <ul class="fork-list stops">{rows}</ul>
 <p class="more-soon">And more options coming soon.</p>
+<p class="embo-line"><strong>What is embolization?</strong> {e(EMBO_LINE)}</p>
 <p class="cov-link home-cov"><a href="/insurance/">Will insurance cover it?</a></p>
 {videos.home_band(VIDEOS, ver)}
 <div class="plain two">
@@ -442,7 +453,7 @@ def conditions_page():
         # walkthrough 2026-11-15 finding 9: each card's links say which condition they are for, to a screen reader
         links = "".join(f'<li><a href="{e(href)}" aria-label="{e(name)}: {e(c["card"]["name"])}">{e(name)}</a></li>' for _, name, href in trail.strip_items(c["slug"]))
         cards += (f'<li class="cond-card t-{c["card"]["color"]}"><h2><a href="/{c["slug"]}/">{e(c["card"]["name"])}</a></h2>'
-                  f'<p class="cond-proc">{e(c["card"]["line"])}</p><ul class="cond-links">{links}</ul></li>')
+                  f'{benefit_of(c, "p")}<p class="cond-proc">{e(c["card"]["line"])}</p><ul class="cond-links">{links}</ul></li>')
     refs = "".join(f'<li><a href="{u}" rel="noopener">{e(t)}</a></li>' for t, u in IR_SOURCES)
     body = trail.html_of([trail.HOME, ("Conditions", None)]) + f"""<h1>Conditions</h1>
 <p class="lede">Each condition has a quick guide, a deep dive into every option, what insurers say, and doctors near you.</p>
@@ -568,7 +579,7 @@ def press():
 <li>Why many patients never hear about these options.</li>
 </ul>
 <h2 id="team">Our team</h2>
-<p>Every Option is run by a practicing interventional radiologist. Our reviewers are listed on our About page: <a href="{reviewer.SECTION}">everyoptionmd.com/about/#reviewers</a></p>
+<p>Every Option is run by a practicing doctor who does these treatments (an interventional radiologist). Our reviewers are listed on our About page: <a href="{reviewer.SECTION}">everyoptionmd.com/about/#reviewers</a></p>
 <ul class="team">{reviewer.team_items()}</ul>
 <p class="small muted">Last updated {reviewer.long_date(PRESS_UPDATED)}</p>
 </div>"""
@@ -593,9 +604,9 @@ def how():
 <li>ClinicalTrials.gov, the U.S. registry of clinical studies.</li>
 <li>Other websites that copy a doctor’s profile.</li>
 </ul>
-<p>Cities come from the doctor’s newest page or from public records, and they can be out of date. Every card except Confirmed by physician says “Details not confirmed by this doctor. Check with the office before you go.” Distances start from the center of the ZIP code you type; we never ask where you live. When a doctor who confirmed their listing gives an office address, we measure to that office, and a doctor with several offices is shown at the closest one, with all of their offices listed on the card. Otherwise we measure to the center of the doctor’s ZIP code or city.</p>
+<p>Cities come from the doctor’s newest page or from public records, and they can be out of date. Every card except Confirmed by physician says “Details not confirmed by this doctor. Check with the office before you go.” City pages say it once, above the Likely performs group. Distances start from the center of the ZIP code you type; we never ask where you live. When a doctor who confirmed their listing gives an office address, we measure to that office, and a doctor with several offices is shown at the closest one, with all of their offices listed on the card. Otherwise we measure to the center of the doctor’s ZIP code or city.</p>
 <h2>A blank is not a no</h2>
-<p>If a doctor is missing, it usually means we have not found them yet. It does not mean they don’t perform the procedure.</p>
+<p>If a doctor isn't listed, they may still do it. If a doctor is missing, it usually means we have not found them yet. It does not mean they don’t perform the procedure.</p>
 <h2>When few doctors are near you</h2>
 <p>If we find fewer than five doctors for a procedure near you, we also show <strong>Interventional radiologists nearby</strong>: doctors whose own page or practice page shows they are interventional radiologists, but where we could not confirm this procedure. Call and ask whether they perform it. Doctors whose practice website names the procedure come first, then the rest by distance. We list only those with a phone number or a web page, and never from billing records alone.</p>
 <p>If that is still not enough, we add the nearest doctors farther away, up to 250 miles, with the distance on each card. If we know of no one within 250 miles, ask your doctor to refer you to an interventional radiologist.</p>
@@ -649,7 +660,7 @@ def videos_page():
 {videos.chips(SHOWN_VIDEOS)}
 {videos.grid(SHOWN_VIDEOS, ver, page_name=video_page_name)}
 {videos.follow_row()}
-<p class="small muted">Education, not medical advice. Talk to your doctor about your own care. A film plays from YouTube only after you press play. Last reviewed {VIDEOS_REVIEWED}.</p>"""
+<p class="small muted">Education, not medical advice. Talk to your doctor about your own care. A film plays from YouTube only after you press play. Last reviewed {reviewer.long_date(VIDEOS_REVIEWED)}.</p>"""
     head = "" if videos.real(VIDEOS) else '<meta name="robots" content="noindex">\n'
     return page("/videos/", "Videos | Every Option", desc, body, ["/assets/videos.js"], head=head + videos.schema(SHOWN_VIDEOS), cls="prose-page videos-page")
 
@@ -709,21 +720,23 @@ def report():
 
 
 def account():
-    """Jobs 10 and 11: physician accounts, built but not open. With no backend connected the page says so and the
+    """Jobs 10 and 11: physician accounts (open since 2026-11-18; outside feedback batch item 5, his yes 2026-11-30: the
+    static page and its description say so, with a visible "Claim your free listing" button). With no backend connected the page says so and the
     script stores nothing and offers the report form (its link carries the card's NPI). Claiming needs an account
     (his words, 2026-11-02), so nothing else stands in for it. Open, the script builds the forms: Is this you?, the code, invitations."""
     body = trail.html_of([trail.HOME, ("For physicians", None)]) + f"""<h1>For physicians</h1>
 <div class="prose">
-<div id="acct-closed" class="notice" role="status"><p><strong>Accounts are not open yet.</strong> When they open, physicians can claim their profile here. To tell us about an error now, use the <a id="closed-report" href="/report/">report form</a>.</p></div>
+<p class="lede" id="acct-lede">Claim your free listing. Once we confirm the account is yours, your card shows under Confirmed by physician, listed first, with your photo, for each procedure you confirm. Your edits show at once. No one can pay for placement, and we do not send or sell patients.</p>
+<p class="acct-cta" id="acct-cta"><a class="btn" href="#acct-out">Claim your free listing</a></p>
+<div id="acct-closed" class="notice" role="status" hidden><p><strong>Sign-up is not working right now.</strong> Please try again later. To tell us about an error now, use the <a id="closed-report" href="/report/">report form</a>.</p></div>
 </div>
 <div id="acct" hidden>
-<div class="prose"><p class="lede" id="acct-lede">Claim your free listing. Once we confirm the account is yours, your card shows under Confirmed by physician, above Likely performs, for each procedure you confirm, with your photo and whether you see patients by video. Your edits show at once. No one can pay for placement, and we do not send or sell patients.</p></div>
 <div id="acct-status" class="status" role="status" aria-live="polite" tabindex="-1"></div>
 <div id="acct-out"></div>
 </div>
 <noscript><p class="notice">This page needs JavaScript. To report an error, email <a href="mailto:{CONTACT}">{CONTACT}</a>.</p></noscript>"""
     return page("/account/", "For physicians | Every Option",
-                "Physicians can claim their Every Option profile with a free account. Accounts are not open yet.",
+                "Physicians can claim their free Every Option listing: your card shows under Confirmed by physician, listed first, with your photo.",
                 body, ["/assets/procedures.js", "/assets/upcoming.js", "/assets/telehealth.js", "/assets/account.js"])
 
 

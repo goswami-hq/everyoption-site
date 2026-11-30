@@ -78,7 +78,11 @@ def main():
             nc = cards.count()
             check(f"{tag} cards listed", nc >= 1, nc)
             chips = pg.locator(".vchips")
-            if chips.count():
+            # the chips show only once there are at least 3 topics (outside feedback batch, his yes 2026-11-30)
+            topics = len(set(pg.eval_on_selector_all(".vcard-li", "els => els.map(e => e.getAttribute('data-cond'))")))
+            if chips.count() and topics < 3:
+                check(f"{tag} chips hidden with fewer than 3 topics", not chips.is_visible(), topics)
+            elif chips.count():
                 check(f"{tag} chips shown with JavaScript", chips.is_visible())
                 cond = pg.locator(".vchip").nth(1)
                 want = cond.get_attribute("data-cond")

@@ -112,9 +112,12 @@ refs = ["cchernia"]
 [[fact]]
 id = "age50"
 option = ""
-simple = "by age 50, about 2 to 8 out of 10 women"
-deep = "by age 50, about 2 to 8 out of 10 women"
-refs = ["owh"]
+# Outside feedback batch item 6 (his call, chat 2026-11-30: "Fibroids - most women by 50"): Baird 2003 supports "most"
+# (ultrasound: >80% of Black and nearly 70% of white women by 50); the OWH range (2 to 8 in 10) does not, so it no longer
+# cites OWH. The in-depth page never printed this figure.
+simple = "by age 50, most women"
+deep = "by age 50, most women"
+refs = ["baird"]
 [[fact]]
 id = "soak"
 option = ""
