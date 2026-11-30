@@ -5,8 +5,9 @@ plan_line = "Your plan may differ. Employer self-funded plans and Medicare Advan
 advice_line = "Education, not medical advice. Talk to your doctor about your own care. We cannot advise you on your own claim or prior authorization."
 jump_label = "Find your insurer"
 # Cards whose whole text stays in the closed summary on phones: the first sentence alone would hide a deciding exclusion,
-# a stated requirement, or the hedge on a firm line (reviewer, job platform-condition-pages-0008, 2026-11-08).
-full_summary = ["ivs-medicare", "pve-uhc", "ivs-aetna", "ivs-humana", "ufe-uhc", "ufe-uhc-ma", "ufe-humana", "gae-anthem", "pae-kaiser", "gae-molina", "hae-uhc-ma", "hae-anthem", "hae-aetna", "hae-molina"]   # hae-*: HQ chat meaning check 2026-11-08 (first sentence alone hides a Dec 1 approval step, the "appear to use" hedge, the read of the experimental entry, or that a policy may exist)
+# a stated requirement, or the hedge on a firm line (reviewer, job platform-condition-pages-0008, 2026-11-08). The nine pve-/ivs-
+# entries: his yes 2026-11-29 to call 6 of the pelvic insurance list (job platform-condition-pages-0029).
+full_summary = ["ivs-medicare", "pve-uhc", "ivs-aetna", "ivs-humana", "ufe-uhc", "ufe-uhc-ma", "ufe-humana", "gae-anthem", "pae-kaiser", "gae-molina", "hae-uhc-ma", "hae-anthem", "hae-aetna", "hae-molina", "pve-anthem", "ivs-anthem", "ivs-cigna", "pve-hcsc", "pve-uhc-ma", "pve-humana", "pve-molina", "ivs-molina", "pve-cigna"]   # hae-*: HQ chat meaning check 2026-11-08 (first sentence alone hides a Dec 1 approval step, the "appear to use" hedge, the read of the experimental entry, or that a policy may exist)
 
 [jump_names]
 hcsc = "HCSC (Blue Cross in 5 states)"
@@ -15,7 +16,7 @@ hcsc = "HCSC (Blue Cross in 5 states)"
 conditions = "Covered with conditions"
 covered = "Covered"
 not_covered = "Not covered"
-no_policy = "No specific policy"
+no_policy = "Public policy not found"
 case_by_case = "Decided case by case"
 not_checked = "Not yet checked"
 
@@ -23,7 +24,7 @@ not_checked = "Not yet checked"
 conditions = "The insurer's written policy covers it only when the listed conditions are met."
 covered = "The written policy covers it and states no further conditions."
 not_covered = "The written policy calls it not covered, experimental, investigational, or unproven."
-no_policy = "We found no written policy. That does not mean it is covered, and it does not mean it is not covered."
+no_policy = "We found no public written policy. That does not mean it is covered, and it does not mean it is not covered."
 case_by_case = "No Medicare document we found names this procedure in its title. Each case gets its own decision."
 not_checked = "We have not read this plan's rules for this procedure."
 
@@ -38,7 +39,7 @@ title = "Does Insurance Cover Fibroid Embolization (UFE)? | Every Option"
 description = "Which U.S. insurers cover uterine fibroid embolization (UFE), under what conditions, with each policy linked and the date we checked it."
 h1 = "Does insurance cover fibroid embolization?"
 targets = ["does insurance cover fibroid embolization", "is ufe covered by insurance", "uterine fibroid embolization insurance coverage"]
-answer = "Often yes, when certain conditions are met. Six of the 10 insurers we checked in November 2026 have written policies that cover uterine fibroid embolization (UFE), and the conditions differ. Medicare has no specific policy and decides case by case. We found no written policy at three others. Your plan may differ."
+answer = "Often yes. Several major insurers cover uterine fibroid embolization (UFE), usually when fibroids cause symptoms. Find your insurer to see which symptoms and other requirements its policy, if any, lists."
 guide = "Read about your fibroid treatment options"
 compare = "Compare fibroid embolization with myomectomy, hysterectomy, and medicines"
 finder = "Find a doctor for fibroid embolization"
@@ -55,7 +56,7 @@ title = "Does Insurance Cover Prostate Embolization (PAE)? | Every Option"
 description = "Which U.S. insurers cover prostate artery embolization (PAE), under what conditions, with each policy linked and the date we checked it."
 h1 = "Does insurance cover prostate embolization?"
 targets = ["does insurance cover prostate embolization", "does insurance cover prostate artery embolization", "is pae covered by medicare", "prostate artery embolization insurance coverage"]
-answer = "Sometimes, with conditions that can be narrow. Five of the 10 insurers we checked in November 2026 have written policies that cover prostate artery embolization (PAE). Medicare has no specific policy and decides case by case. Three others have no written policy we could find, and Kaiser's Washington region does not cover it. Your plan may differ."
+answer = "Sometimes. Several major insurers cover prostate artery embolization (PAE), often only when surgery is not a good option, the prostate is very large, or it bleeds. Find your insurer to see which requirements its policy, if any, lists."
 guide = "Read about your enlarged prostate treatment options"
 compare = "Compare enlarged prostate treatments side by side"
 finder = "Find a doctor for prostate artery embolization"
@@ -72,7 +73,7 @@ title = "Does Insurance Cover Knee Embolization (GAE)? | Every Option"
 description = "Which U.S. insurers cover genicular (knee) artery embolization (GAE), with any conditions, each policy linked, and the date we checked it."
 h1 = "Does insurance cover knee embolization?"
 targets = ["does insurance cover knee embolization", "does insurance cover genicular artery embolization", "is gae covered by medicare", "knee embolization insurance coverage"]
-answer = "Usually not. Of the 10 insurers we checked in November 2026, only Cigna has a written policy that covers genicular (knee) artery embolization (GAE), and only under set conditions. Five others list it as not covered, and so does Kaiser's Washington region. Medicare has no specific policy and decides case by case. Your plan may differ."
+answer = "Usually not. Many insurers we checked call knee (genicular artery) embolization (GAE) not covered or unproven for knee arthritis. Cigna is the only insurer we checked whose written policy covers it for knee arthritis, under set conditions. Find your insurer to see what its policy, if any, says."
 guide = "Read about your knee arthritis treatment options"
 compare = "Compare knee arthritis treatments side by side"
 finder = "Find a doctor for knee embolization"
@@ -90,10 +91,10 @@ condition = "Chronic pelvic pain"
 procedure = "pelvic vein embolization and iliac vein stenting"
 short = "pelvic vein treatment"
 title = "Does Insurance Cover Pelvic Vein Embolization? | Every Option"
-description = "Which U.S. insurers cover pelvic vein embolization and iliac vein stenting, under what conditions, with each policy linked and the date we checked it."
+description = "Which U.S. insurers cover pelvic vein embolization (pelvic congestion syndrome) and iliac vein stenting, with conditions, each policy linked and dated."
 h1 = "Does insurance cover pelvic vein embolization or stenting?"
 targets = ["does insurance cover pelvic vein embolization", "pelvic congestion syndrome insurance coverage", "is iliac vein stenting covered by insurance"]
-answer = "Often yes, when certain conditions are met. Of the 10 insurers we checked in November 2026, four have written policies that cover pelvic vein embolization, and three cover iliac vein stenting, each with conditions. Medicare decides embolization case by case and has a stent policy in some states only. We found no written policy at most others. Your plan may differ."
+answer = "Sometimes. Some major insurers cover pelvic vein embolization or iliac vein stenting, each with its own conditions. Find your insurer to see which symptoms, scans and other requirements its policy, if any, lists."
 guide = "Read about your chronic pelvic pain treatment options"
 compare = "Compare pelvic vein embolization with stenting, medicines, and surgery"
 finder = "Find a doctor for pelvic vein embolization and stenting"
@@ -120,7 +121,7 @@ title = "Does Insurance Cover Hemorrhoid Embolization (HAE)? | Every Option"
 description = "Which U.S. insurers cover hemorrhoid artery embolization (HAE), with any conditions, each policy linked, and the date we checked it."
 h1 = "Does insurance cover hemorrhoid embolization?"
 targets = ["does insurance cover hemorrhoid embolization", "hemorrhoid artery embolization insurance coverage"]
-answer = "Usually not. Of the 10 insurers we checked in November 2026, only Cigna has a written policy that covers hemorrhoid artery embolization (HAE), and only under set conditions. Three others list it as not covered or unproven. Medicare has no specific policy and decides case by case. We found no written policy at five others. Your plan may differ."
+answer = "Usually not. Some insurers we checked treat hemorrhoid artery embolization (HAE) as not covered or unproven, and we found no public policy at most others. Cigna is the only insurer we checked whose written policy covers it, under set conditions. Find your insurer to see what its policy, if any, says."
 guide = "Read about your hemorrhoid treatment options"
 compare = "Compare hemorrhoid treatments side by side"
 finder = "Find a doctor for hemorrhoid embolization"
@@ -129,10 +130,10 @@ hub_label = "Hemorrhoids (HAE)"
 [hub]
 reviewed = "2026-11-25"   # pelvic rows added (job 0024)
 title = "Insurance Coverage for Embolization, by Insurer | Every Option"
-description = "What Medicare and 9 large U.S. insurers' written policies say about embolization for fibroids, enlarged prostate, knee arthritis, hemorrhoids, and pelvic veins, and about iliac vein stenting."
+description = "Medicare and 9 large U.S. insurers' written policies on embolization for fibroids, prostate, knee, hemorrhoids, and pelvic veins, and on iliac vein stenting."
 h1 = "What insurers' policies say about embolization"
 targets = ["insurance coverage for embolization", "embolization insurance coverage"]
-answer = "We checked what Medicare and 9 large U.S. insurers publish about five embolization procedures: for fibroids (UFE), enlarged prostate (PAE), knee arthritis (GAE), hemorrhoids (HAE), and pelvic veins, and about iliac vein stenting. Coverage often has conditions, and it differs by procedure. Knee and hemorrhoid embolization are covered least often. Your plan may differ."
+answer = "We checked what Medicare and 9 large U.S. insurers publish about five embolization procedures: for fibroids (UFE), enlarged prostate (PAE), knee arthritis (GAE), hemorrhoids (HAE), and pelvic veins. We also checked iliac vein stenting. Coverage often has conditions, and it differs by procedure. Knee and hemorrhoid embolization are covered least often."
 hae_label = "Hemorrhoids (HAE)"
 hae_name = "hemorrhoid artery embolization (HAE)"
 dataset_name = "Insurance coverage of embolization procedures by U.S. insurer, November 2026"
@@ -178,7 +179,7 @@ text = "These plans must cover what Original Medicare covers and follow Medicare
 
 [[says_no.steps]]
 heading = "A clinical trial"
-text = "Some insurers cover a procedure inside an approved study; see the insurer cards above. Medicare covers the routine costs of qualifying trials. The item being studied is not a routine cost, but Medicare can separately cover a device in an approved device study.{ref:trials} Ask the study team what you would pay. You can search for studies at <a href=\"https://clinicaltrials.gov\">ClinicalTrials.gov</a>."
+text = "Some insurers cover a procedure inside an approved study, when their policy says so. Medicare covers the routine costs of qualifying trials. The item being studied is not a routine cost, but Medicare can separately cover a device in an approved device study.{ref:trials} Ask the study team what you would pay. You can search for studies at <a href=\"https://clinicaltrials.gov\">ClinicalTrials.gov</a>."
 
 [[says_no.steps]]
 heading = "Paying yourself"

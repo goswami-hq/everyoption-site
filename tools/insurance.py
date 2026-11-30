@@ -65,6 +65,8 @@ def card(key, proc, data, copy, fold=True, pick="", label=""):
     of a native <details>; all text stays in the HTML. fold=False: kept for callers that want an open card (the hub's HAE cards fold since 2026-11-08)."""
     c = data["cells"][proc][key]
     items = f'<ul>{"".join(f"<li>{e(i)}</li>" for i in c["items"])}</ul>' if c.get("items") else ""
+    # `after`: a closing line under the list (Cigna stenting, his yes 2026-11-29, call 2 of the pelvic insurance list)
+    items += f'<p>{e(c["after"])}</p>' if c.get("after") else ""
     meta = f'<p class="ins-meta">{policy_line(c, data)}</p>'
     tag = f' data-pick="{pick}"' if pick else ""   # the picker shows every card that carries its value (two on the pelvic page)
     head = f'<article class="card ins-card" id="{proc}-{key}"{tag}><h3>{e(data["names"][key])}</h3>' + (f'<p class="ins-for">{e(label)}</p>' if label else "")
@@ -184,6 +186,9 @@ def hub_row(i, proc, label, href, data, copy):
             f'<span class="ins-row-date{" ins-row-date-keep" if keep else ""}"><span class="ins-sep"> · </span>{verb} {long_date(c["checked"])}</span></span></dd></div>')
 
 
+PELVIC = ("pve", "ivs")   # the pelvic page's two procedures (content/insurance/pages.toml), named together on the hub's phone date line
+
+
 def hub_checked(i, procs, data):
     """The phone line for an insurer's dates (at 768 px and up each row shows its own). One date when all agree; if a later
     refresh makes them differ, each procedure keeps its own date here, so no date is merged away. A "Not yet checked" row keeps
@@ -192,8 +197,13 @@ def hub_checked(i, procs, data):
     dates = {k: data["cells"][k][i]["checked"] for k, _ in procs if data["cells"][k][i]["chip"] != "not_checked"}
     if not dates:
         return ""
+    pel = {dates[k] for k in dates if k in PELVIC}
+    rest = {dates[k] for k in dates if k not in PELVIC}
     if len(set(dates.values())) == 1:
         text = f"Checked {long_date(next(iter(dates.values())))}"
+    elif len(pel) == 1 and len(rest) == 1:
+        # his yes 2026-11-29 (call 5, pelvic insurance list): one line, "Checked <date>; pelvic vein entries <date>"
+        text = f"Checked {long_date(next(iter(rest)))}; pelvic vein entries {long_date(next(iter(pel)))}"
     else:
         text = "; ".join(f"{re.sub(r'.*[(]|[)]', '', label)} checked {long_date(dates[k])}" for k, label in procs if k in dates)
     return f'<p class="ins-meta ins-hub-checked">{text}</p>'

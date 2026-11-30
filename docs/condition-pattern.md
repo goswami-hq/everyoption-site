@@ -293,6 +293,16 @@ scrolled to the top, in light and dark.
   its own heading (`h3.ins-group`) and the 12 cards in the fixed order; each card names its treatment (`p.ins-for`).
   The picker has one value per insurer (`pelvic-<insurer>`) and shows that insurer's card from every group
   (`data-pick`); the jump list goes to the first group. The hub shows one row per treatment. Node `insurance.test.mjs`.
+- **Card folds, shared on every coverage page** (ai-hq job platform-condition-pages-0029, his yes 2026-11-29 to the pelvic
+  insurance list): a closed card shows its first sentence, except the cards in `pages.toml` `full_summary`, whose first
+  sentence alone would hide a deciding exclusion, a requirement or a hedge (rule of 2026-11-08; every new card is checked
+  against it). The open/close mark sits beside the status label, at the top of the summary, never mid-paragraph. A
+  "Public policy not found" card does not repeat "No policy does not mean..."; the label's own line under it says it. A
+  card may end with a closing line under its list (`after`). Two picked cards (pelvic) have a line and space between
+  them. The clinical-trial line points at no cards ("when their policy says so"). On the hub, the phone date line is
+  "Checked <date>", plus "; pelvic vein entries <date>" when those were checked on another day. Node `insurance.test.mjs`.
+- **Coverage link in a co-lead option:** `coverage_also` in the every-option toml ends that option's section with the
+  same coverage link as the lead option (pelvic stenting, his yes 2026-11-29).
 - **Hub:** H1, lede, changes coming, coverage by procedure (a link to every coverage page, `pattern`), the every-insurer
   grid open (on phones one compact row per insurer with four labelled chips, L581), HAE cards folded on phones (L580),
   questions to ask your plan, how we checked, "Page last reviewed".

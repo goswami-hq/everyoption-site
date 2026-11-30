@@ -439,6 +439,8 @@ def render(c, d, f, diagram_fn, finder_href, city_hub="", city_links=""):
             pic += condition.embolization.deep_section(refs, c["slug"], condition.tail) if lead else ""
             # job platform-condition-pages-0014: a condition with no doctor list (hemorrhoids) has no finder button
             cta = (f'<p class="cta"><a class="btn" href="{finder_href}">{e(c["finder_button"])}</a></p>' if c.get("finder") else "") + condition.coverage_link(c) if lead else ""
+            # `coverage_also`: other options whose section ends with the same coverage link (pelvic stenting, his yes 2026-11-29)
+            cta += condition.coverage_link(c) if i in d.get("coverage_also", []) else ""
             items += (f'<article class="deep-option{" lead-option" if lead else ""}" id="{i}" aria-labelledby="{i}-h"><h3 id="{i}-h">{e(titles[i])}</h3>'
                       f'{condition.coverage_near(c) if lead else ""}{summary(i)}{"".join(f"<p>{txt(v.strip())}</p>" for v in x["intro"].split(chr(10)) if v.strip())}{pic}{rows}{cta}</article>')
         # headings phrased as the comparisons this page targets (docs/condition-pattern.md); the simple page keeps k["name"]

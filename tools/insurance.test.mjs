@@ -9,7 +9,7 @@ const SITE = new URL("../site/", import.meta.url).pathname;
 const PAGES = ["fibroids/insurance", "enlarged-prostate/insurance", "knee-arthritis/insurance", "hemorrhoids/insurance", "chronic-pelvic-pain/insurance", "insurance"];   // hemorrhoids: fix F, 2026-11-15; pelvic: job 0024, 2026-11-25
 const read = (p) => readFileSync(path.join(SITE, p, "index.html"), "utf8");
 const PLAN = "Your plan may differ. Employer self-funded plans and Medicare Advantage plans can set their own rules. Check with your plan.";
-const CHIPS = ["Covered with conditions", "Covered", "Not covered", "No specific policy", "Decided case by case", "Not yet checked"];
+const CHIPS = ["Covered with conditions", "Covered", "Not covered", "Public policy not found", "Decided case by case", "Not yet checked"];
 
 function htmlFiles(dir, out = []) {
   for (const n of readdirSync(dir)) {
@@ -278,5 +278,20 @@ test("the pelvic coverage page: two groups, 12 cards each in order, one picker v
   for (const k of ["ivs-medicare", "pve-uhc"]) {   // the hedge stays visible with the details closed
     const v = t.split(`id="${k}"`)[1].split("</summary>")[0];
     assert.match(v, k === "ivs-medicare" ? /some states only/ : /not a promise to pay/, k);
+  }
+});
+
+// His yes 2026-11-29 to the pelvic insurance list (ai-hq job platform-condition-pages-0029): rules, not counts.
+test("hub phone date line: one 'Checked' date, pelvic entries named once, never a list of per-procedure dates", () => {
+  const lines = [...read("insurance").matchAll(/<p class="ins-meta ins-hub-checked">([^<]*)<\/p>/g)].map((m) => m[1]);
+  assert.ok(lines.length > 0);
+  for (const l of lines) assert.match(l, /^Checked [A-Z][a-z]+ \d{1,2}, \d{4}(; pelvic vein entries [A-Z][a-z]+ \d{1,2}, \d{4})?$/, l);
+});
+
+test("no card says 'No policy does not mean...' (the label's own line under it says it); the trial line points at no cards", () => {
+  for (const p of PAGES) {
+    const h = read(p);
+    assert.doesNotMatch(h, /No policy does not mean covered or not covered/, p);
+    assert.doesNotMatch(h, /see the insurer cards above/, p);
   }
 });

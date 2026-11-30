@@ -28,6 +28,8 @@ reading_note = [
 ]
 glance_heading = "Compared at a glance: how well each works, what it involves, and recovery"
 glance_peek = ["embolization", "stent"]
+# The stenting section ends with the coverage link too, as embolization does (his yes 2026-11-29, small fix 3 of the pelvic insurance list)
+coverage_also = ["stent"]
 glance_peek_columns = ["certainty", "recovery"]
 glance_note = "Compare the treatments here and pick the ones that interest you. Then take your list to your doctor. Select a treatment name to read more about it."
 # Template labels his Doc does not have (the other in-depth pages' wording; on his list for a yes):
