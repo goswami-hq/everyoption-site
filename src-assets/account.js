@@ -231,7 +231,7 @@
   }
 
   // ---- The code step: replaces the view while the doctor types the code. again() sends a new code.
-  function codeStep(email, challenge, done, again, back) {
+  function codeStep(email, challenge, done, again, back, extra) {
     var inp = el("input", { id: "c-code", name: "code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]{6}", required: true });
     var go = el("button", { type: "submit", text: "Confirm" });
     var f = el("form", { "class": "acct-form", id: "code-form", novalidate: true }, [
@@ -241,7 +241,8 @@
         again ? el("button", { type: "button", "class": "link", id: "c-again", text: "Send a new code", onclick: function () {
           again().then(function (ch) { if (ch) { challenge = ch; say("New code sent to " + email + ".", "ok"); inp.value = ""; inp.focus(); } });
         } }) : null,
-        back ? el("button", { type: "button", "class": "link", id: "c-back", text: "Use a different email", onclick: back }) : null])
+        back ? el("button", { type: "button", "class": "link", id: "c-back", text: "Use a different email", onclick: back }) : null]),
+      extra || null
     ]);
     f.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -269,7 +270,8 @@
         STATUS && STATUS.doximity ? el("a", { id: "dox", "class": "btn secondary", href: "/api/account/doximity/start", text: "Sign in with Doximity" }) : null])
     ]);
     function login(addr) {
-      return api("POST", "login", { email: addr }).then(function (j) {
+      var tag = fromTag();          // ai-hq job platform-launch-0024: kept in the "no account yet" email's link
+      return api("POST", "login", tag ? { email: addr, from: tag } : { email: addr }).then(function (j) {
         if (j._status !== 202) { say(words(j), "err"); return null; }
         return j.challenge;
       });
@@ -291,7 +293,10 @@
             if (me._status === 200 && me.account && me.account.npi && me.account.npi === pre.invite.npi) return invitation(pre.invite.tok);
             return load().then(function () { inviteUnused(pre.invite); });
           });
-        }, function () { return login(addr); }, entry);
+        }, function () { return login(addr); }, entry,
+        // ai-hq job platform-launch-0024: shown to everyone who signs in, so it says nothing about whether the email has an account.
+        el("p", { "class": "small muted", id: "c-nosignup" }, ["No email? If you have not signed up yet, ",
+          el("a", { href: "/account/?start=1", id: "c-start", text: "start here", onclick: function (ev) { ev.preventDefault(); find(); } }), "."]));
       });
     });
     view([
@@ -1345,6 +1350,7 @@
     return api("GET", "me").then(function (j) {
       if (j._status === 200) dashboard(j);
       else if (QS.get("npi") && /^\d{10}$/.test(QS.get("npi"))) signupFor(QS.get("npi"));      // the card link "Is this you?"
+      else if (QS.get("start") === "1") find();          // ai-hq job platform-launch-0024: the "no account yet" email's link
       else entry();
     });
   }

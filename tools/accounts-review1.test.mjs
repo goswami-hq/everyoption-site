@@ -48,7 +48,8 @@ test("4: per-email sign-up limit and a daily cap on all email", async () => {
   for (let i = 0; i < 4; i++) last = await w.client("10.7.0." + i).post("signup", { specialty: "ir", npi: [ANN, BEN, GIL, ANN][i], email: "target@x.example", agree: true });
   assert.equal(last.status, 429, "same inbox from several connections");
   const w2 = world({ env: { emailDailyCap: 3 } });
-  for (let i = 0; i < 3; i++) await w2.client("10.8.0." + i).post("login", { email: `n${i}@x.example` }); // no accounts: no sends
+  // ai-hq job platform-launch-0024: sign-ins to unknown emails now send a "no account yet" email from the shared share;
+  // that is tested in accounts-noaccount-0024.test.mjs, so this test no longer starts with them.
   // Decision 3A (job 31): a share of the cap (40 of 90; 1 of 3 here) is kept for sign-in codes to existing accounts.
   for (let i = 0; i < 2; i++) assert.equal((await w2.client("10.8.1." + i).post("signup", { specialty: "ir", npi: [ANN, BEN, GIL][i], email: `s${i}@x.example`, agree: true })).status, 202);
   assert.equal((await w2.client("10.8.2.2").post("signup", { specialty: "ir", npi: GIL, email: "s9@x.example", agree: true })).status, 429);

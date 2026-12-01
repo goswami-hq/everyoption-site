@@ -79,7 +79,8 @@ test("sign-in by code; same answer whether or not the email has an account; logo
   const a = await c.post("login", { email: "ann@home.example" });
   const b = await w.client("10.0.0.4").post("login", { email: "nobody@else.example" });
   assert.equal(a.status, b.status); assert.deepEqual(Object.keys(a.body).sort(), Object.keys(b.body).sort()); assert.equal(a.body.message, b.body.message);
-  assert.equal(w.outbox.filter((m) => m.to === "nobody@else.example").length, 0);
+  // ai-hq job platform-launch-0024: one "no account yet" email, never a code (accounts-noaccount-0024.test.mjs).
+  assert.equal(w.outbox.filter((m) => m.to === "nobody@else.example" && /is your Every Option code/.test(m.subject)).length, 0);
   assert.equal((await w.client("10.0.0.4").post("code", { challenge: b.body.challenge, code: "123456" })).status, 400);
   assert.equal((await c.post("code", { challenge: a.body.challenge, code: w.lastCode("ann@home.example") })).status, 200);
   assert.equal((await c.get("me")).status, 200);
