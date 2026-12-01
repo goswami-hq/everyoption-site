@@ -295,8 +295,8 @@
           });
         }, function () { return login(addr); }, entry,
         // ai-hq job platform-launch-0024: shown to everyone who signs in, so it says nothing about whether the email has an account.
-        el("p", { "class": "small muted", id: "c-nosignup" }, ["No email? If you have not signed up yet, ",
-          el("a", { href: "/account/?start=1", id: "c-start", text: "start here", onclick: function (ev) { ev.preventDefault(); find(); } }), "."]));
+        el("p", { "class": "small muted", id: "c-nosignup" }, ["Not signed up yet? ",
+          el("a", { href: "/account/?start=1", id: "c-start", text: "Get started", onclick: function (ev) { ev.preventDefault(); find(); } }), "."]));
       });
     });
     view([
