@@ -69,10 +69,13 @@ def common(name, pg):
     check(f"{name}: no sideways scroll", pg.evaluate("document.documentElement.scrollWidth") <= W, pg.evaluate("document.documentElement.scrollWidth"))
     check(f"{name}: one h1", pg.locator("h1").count() == 1)
     ins = box(pg, "nav.top a[href='/insurance/']")
-    # phone menu keeps five items; Insurance is parked (his words 2026-11-08 22:27 CT: "Leave it for now but park it")
-    check(f"{name}: no Insurance item in the phone menu", bool(ins) and not ins["visible"], ins)
-    menu = pg.evaluate("[...document.querySelectorAll('nav.top a')].filter(a => getComputedStyle(a).display !== 'none').map(a => a.getBoundingClientRect().bottom)")
-    check(f"{name}: menu on one row", len(set(round(x) for x in menu)) == 1, menu)
+    # every menu item shows on phones, Home and Insurance included, in at most two rows (outside feedback batch, his yes
+    # 2026-11-30; replaces "Insurance is parked", his words 2026-11-08 22:27 CT)
+    check(f"{name}: Insurance item in the phone menu", bool(ins) and ins["visible"], ins)
+    menu = pg.evaluate("[...document.querySelectorAll('nav.top a')].map(a => getComputedStyle(a).display !== 'none' ? a.getBoundingClientRect().bottom : null)")
+    check(f"{name}: every menu item shows", None not in menu, menu)
+    check(f"{name}: menu in at most two rows", len(set(round(x) for x in menu if x is not None)) <= 2, menu)
+    tall_enough(name, ins, "nav.top a")
 
 
 def bar_gap(name, pg, slug):

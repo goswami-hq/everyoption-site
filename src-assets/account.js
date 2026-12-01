@@ -193,7 +193,12 @@
     }
     near(p.key, p.msg, p.cls, p.fields ? { fields: p.fields, focus: p.focus } : null);
   }
-  function setLede(t) { if (lede) { lede.textContent = t || ""; lede.hidden = !t; } }
+  // The "Claim your free listing" button (outside feedback item 5, 2026-11-30) shows only beside the page's own claim lede.
+  var LEDE0 = lede ? lede.textContent : "";
+  function setLede(t) {
+    if (lede) { lede.textContent = t || ""; lede.hidden = !t; }
+    var cta = document.getElementById("acct-cta"); if (cta) cta.hidden = !t || t !== LEDE0;
+  }
   function api(method, path, body, type) {
     var o = { method: method, credentials: "same-origin", headers: {} };
     if (body !== undefined) {
@@ -299,7 +304,7 @@
       ]),
       el("p", { "class": "small muted acct-foot" }, ["Lost access to your email? Ask a colleague with full access for a new invitation, or ",
         el("a", { href: "mailto:errors@everyoptionmd.com", text: "email us" }), "."])
-    ], "Claim your free listing. Once we confirm the account is yours, your card shows under Confirmed by physician, above Likely performs, for each procedure you confirm, with your photo and whether you see patients by video. Your edits show at once. No one can pay for placement, and we do not send or sell patients.");
+    ], LEDE0);
     if (pre && pre.email) send.focus();
   }
 
@@ -1381,6 +1386,7 @@
     }).catch(function () { return null; }).then(function (s) {
       if (!s || !s.open) {
         box.hidden = true; closed.hidden = false;
+        var cta = document.getElementById("acct-cta"); if (cta) cta.hidden = true;
         var fix = document.getElementById("closed-report");
         if (fix && QS.get("npi")) fix.href = "/report/" + location.search;
         return;

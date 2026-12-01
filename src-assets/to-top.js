@@ -44,3 +44,12 @@
     if (history.replaceState && location.hash) history.replaceState(null, "", location.pathname + location.search);
   });
 })();
+
+// Outside feedback batch (his yes 2026-11-30): on phones the condition strip is one row that scrolls sideways; start it
+// with the current page's tab in view.
+(function () {
+  var ul = document.querySelector("nav.cond-strip ul"), cur = ul && ul.querySelector("[aria-current]");
+  if (!cur || ul.scrollWidth <= ul.clientWidth) return;
+  var li = cur.parentElement, over = li.offsetLeft + li.offsetWidth - (ul.scrollLeft + ul.clientWidth);
+  if (over > 0) ul.scrollLeft += over + 22;
+})();

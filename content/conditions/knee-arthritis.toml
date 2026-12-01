@@ -45,7 +45,7 @@ answer = "Osteoarthritis is the most common joint problem. It happens when the c
 urgent = "If a joint suddenly turns hot, red, and swollen, you cannot put weight on it, you have a fever, or you feel very sick or faint, call 911."
 finder_button = "Find a doctor for knee embolization (GAE)"
 finder_heading = "A newer option for knee arthritis pain, without surgery"
-finder_intro = "Genicular (knee) artery embolization works through a tiny skin nick. Nothing in the knee is cut or replaced. You keep your own knee. You go home the same day.\n**About 7 out of 10 people** have their knee pain cut at least in half."
+finder_intro = "Knee embolization (genicular artery embolization, or GAE) works through a tiny skin nick. Nothing in the knee is cut or replaced. You keep your own knee. You go home the same day.\n**About 7 out of 10 people** have their knee pain cut at least in half."
 # agreed list item 13: the scope note sits under the finder
 finder_note = "Knee only, not other joints."   # his call 1, "Your picks" 2026-11-14 15:46 CT (ai-hq job platform-directory-0039): the finder line above already says "Doctors who perform knee embolization"
 finder_how = "#embolization"

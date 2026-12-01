@@ -24,7 +24,7 @@ test("Atlanta fibroid page carries its notes: where they work, the plan line, tw
   assert.ok(b, "notes block present");
   assert.match(b, /<h2 id="where">Where these doctors are listed<\/h2>/);
   assert.match(b, /<h2 id="insurance">Insurance in Georgia<\/h2>/);
-  assert.match(b, /Your plan may differ\. Employer self-funded plans and Medicare Advantage plans can set their own rules\. Check with your plan\./);
+  assert.match(b, /Your plan may differ\. Plans run directly by your employer \(self-funded plans\) and Medicare Advantage plans can set their own rules\. Check with your plan\./);
   assert.equal((b.match(/<table class="city-ins"/g) || []).length, 3);
   assert.match(b, /Checked November 7, 2026\./);
   assert.match(b, /Checked November 21, 2026\./);
@@ -33,7 +33,8 @@ test("Atlanta fibroid page carries its notes: where they work, the plan line, tw
   assert.doesNotMatch(b, /myomectomy/i, "plain words");
   assert.match(b, /href="\/fibroids\/insurance\/">See the conditions for each plan<\/a>/);
   assert.match(b, /This section last reviewed November 21, 2026\./);
-  assert.doesNotMatch(b, /\bwork(s|ing)?\b/, "listed, never practicing");
+  // the rule is about doctors; "a surgery center your plan works with" (outside feedback item 9, his yes 2026-11-30) is a plan
+  assert.doesNotMatch(b.replace(/your plan works with/g, ""), /\bwork(s|ing)?\b/, "listed, never practicing");
   assert.match(b, /Approval needed; Carelon reviews it\. Applies to fully insured plans and to employer plans that bought this program\./, "Anthem row keeps its scope");
   assert.match(b, /Five of the six national plans in the first table/, "summary tied to the table");
 });
@@ -54,13 +55,14 @@ test("a city without notes shows no notes block", async () => {
 });
 
 // his words 2026-11-21: insurance was "at the bottom of endless scrolling past so many different doctor names"
-test("Atlanta: insurance sits above the doctor list, plan tables folded, jump row links each section", async () => {
+test("Atlanta: the doctor list sits above insurance, plan tables folded, jump row links each section", async () => {
+  // outside feedback batch item 13 (his yes 2026-11-30): doctors first, insurance after; the jump row stays on top
   const html = await get("/fibroids/doctors/atlanta-ga/");
   const ins = html.indexOf('<h2 id="insurance">'), docs = html.indexOf('<h2 id="doctors">'), firstCard = html.indexOf('class="cards"');
-  assert.ok(ins > 0 && ins < docs && docs < firstCard, "insurance, then the doctors heading, then the cards");
+  assert.ok(docs > 0 && docs < firstCard && firstCard < ins, "the doctors heading, then the cards, then insurance");
   // the same contents list as the deep pages (his words 2026-11-21), and every entry lands on a heading
-  assert.match(html, /<nav class="toc" id="toc" aria-labelledby="toc-h"><p class="toc-title" id="toc-h">On this page<\/p><ol><li><a href="#insurance">Insurance in Georgia<\/a><\/li><li><a href="#doctors">\d+ doctors near Atlanta<\/a><\/li>/);
-  assert.ok(html.indexOf('<nav class="toc"') < ins, "contents list first");
+  assert.match(html, /<nav class="toc" id="toc" aria-labelledby="toc-h"><p class="toc-title" id="toc-h">On this page<\/p><ol><li><a href="#doctors">\d+ doctors near Atlanta<\/a><\/li>/);
+  assert.ok(html.indexOf('<nav class="toc"') < docs, "contents list first");
   const ids = [...html.match(/<nav class="toc"[\s\S]*?<\/nav>/)[0].matchAll(/href="#([^"]+)"/g)].map((x) => x[1]);
   assert.ok(ids.length >= 5, "insurance, doctors, where, right for me, blank");
   for (const id of ids) assert.match(html, new RegExp(`<h2 id="${id}">`), `#${id} lands on a heading`);

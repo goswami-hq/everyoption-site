@@ -114,7 +114,8 @@ test("less shared text: one sentence and the fibroid link; the blank line is one
     const right = /<h2(?: id="right-for-me")?>Is UFE right for me\?<\/h2>\n<p>(.*?)<\/p>/.exec(html)[1];
     assert.equal(right, 'Uterine fibroid embolization (UFE) is a less invasive procedure for fibroids that cause heavy periods, pain, or pressure, and you keep your uterus. <a href="/fibroids/">Read about your fibroid treatment options</a>.');
     const blank = /<h2(?: id="blank")?>A blank is not a no<\/h2>\n<p>(.*?)<\/p>/.exec(html)[1];
-    assert.equal(blank.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length, 1, `${m.slug}: one sentence: ${blank}`);
-    assert.match(blank, /^A missing doctor usually means we have not found them yet/);
+    // outside feedback batch (his yes 2026-11-30): "If a doctor isn't listed, they may still do it." leads, then the one sentence
+    assert.equal(blank.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length, 2, `${m.slug}: two sentences: ${blank}`);
+    assert.match(blank, /^If a doctor isn't listed, they may still do it\. A missing doctor usually means we have not found them yet/);
   }
 });

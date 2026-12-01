@@ -1,7 +1,7 @@
 # Copy for the insurance pages (ai-hq job platform-condition-pages-0005). Search targets have no volume data yet:
 # [NEED: volume]; a pull costs money and waits on his yes.
 reviewed = "2026-11-08"
-plan_line = "Your plan may differ. Employer self-funded plans and Medicare Advantage plans can set their own rules. Check with your plan."
+plan_line = "Your plan may differ. Plans run directly by your employer (self-funded plans) and Medicare Advantage plans can set their own rules. Check with your plan."
 advice_line = "Education, not medical advice. Talk to your doctor about your own care. We cannot advise you on your own claim or prior authorization."
 jump_label = "Find your insurer"
 # Cards whose whole text stays in the closed summary on phones: the first sentence alone would hide a deciding exclusion,
@@ -154,7 +154,7 @@ method = [
 intro = "This is general information. Your doctor's office and your plan can tell you what applies to you. Your denial letter lists your own deadlines."
 
 [[says_no.steps]]
-heading = "Prior authorization: approval before the procedure"
+heading = "Approval from your insurer before treatment (prior authorization)"
 text = "Some plans want to approve a procedure before you have it. This is called prior authorization or preauthorization. An approval is not a promise that the plan will pay.{ref:glossary}"
 
 [[says_no.steps]]

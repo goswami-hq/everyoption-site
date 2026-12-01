@@ -23,7 +23,15 @@ COVERAGE = registry.coverage()   # a procedure's declared coverage page, content
 PROCEDURES = registry.lib_procedures()   # key, names and coverage per listed procedure (tools/options.py, tools/pattern.py)
 
 
-FINDER_WHO = "Interventional radiologists who perform "
+# Outside feedback batch item 1 (his yes 2026-11-30): plain words first, the procedure and the specialty kept.
+def page_dash(cite):
+    """Page and number ranges in a reference read 19–21, with an en dash (outside feedback batch, formatting set, his yes
+    2026-11-30). Dates (2026-11-08) are left alone."""
+    return re.sub(r"(?<![\w./-])(\d{1,4})-(\d{1,4})(?![\w/-])", "\\1\u2013\\2", cite)
+
+
+FINDER_WHO = "Doctors near you who do "
+FINDER_TAIL = " (interventional radiologists)"
 
 
 def finder_names(c):
@@ -38,7 +46,7 @@ def finder_names(c):
     words = hub.removesuffix(" doctors")
     # Walkthrough 2026-11-15 finding 5 (his "Yes", HQ chat 20:00 CT): the line names the specialty, so a reader asking
     # "what kind of doctor does this?" finds it at the finder (every listed doctor is one: How the doctor lists work).
-    return FINDER_WHO + words[0].lower() + words[1:]
+    return FINDER_WHO + words[0].lower() + words[1:] + FINDER_TAIL
 
 
 def coverage_link(c):
@@ -261,7 +269,7 @@ def references(refs):
     for i, key in enumerate(refs.order, 1):
         r = refs.by_key[key]
         link = f' <a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(r["url"])}</a>' if r.get("url") else ""
-        lis += f'<li id="ref-{i}" tabindex="-1">{html.escape(r["cite"])}{link}</li>'
+        lis += f'<li id="ref-{i}" tabindex="-1">{html.escape(page_dash(r["cite"]))}{link}</li>'
     return fold("topic", "References", f'<p class="small muted">The small numbers on this page point to these sources.</p><ol class="refs">{lis}</ol>', "references")
 
 

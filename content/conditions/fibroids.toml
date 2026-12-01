@@ -40,7 +40,7 @@ targets = ["fibroid treatment options", "fibroid treatment", "fibroid treatment 
 title = "Fibroid Treatment Options, With or Without Surgery | Every Option"
 description = "Your fibroid treatment options, including ones without surgery and alternatives to hysterectomy: how invasive each is, how well it works, and side effects."
 h1 = "Shrink fibroids without surgery"
-answer = "Fibroids are growths in the uterus. They are not cancer. Many women have no symptoms and need no treatment.[^mpfib] If you have heavy periods, pain, or pressure, embolization is not your only option. You can also consider medicines, other less invasive treatments, or surgery.[^mpfib] The right choice depends on your symptoms and goals."
+answer = "Many women with fibroids have no symptoms and need no treatment.[^mpfib] If you have heavy periods, pain, or pressure, embolization is not your only option. You can also consider medicines, other less invasive treatments, or surgery.[^mpfib] The right choice depends on your symptoms and goals."
 urgent = "If you have severe bleeding, severe pain, a fever, or feel very sick or faint, call 911."
 finder_button = "Find a doctor for fibroid embolization"
 finder_heading = "Shrink fibroids without surgery"
@@ -84,7 +84,7 @@ id = "what"
 place = "box"
 heading = "What are fibroids?"
 text = [
-  "Fibroids are muscle growths in or on the wall of the uterus. They are very common. By age 50, about 2 to 8 out of 10 women have them.[^owh]",
+  "Fibroids are muscle growths in or on the wall of the uterus. They are not cancer.[^mpfib] They are very common. By age 50, most women have them.[^baird]",
 ]
 symptoms_label = "Common symptoms"
 symptoms = ["Heavy or long periods", "Tiredness from blood loss", "Pelvic pain or pressure", "Frequent urination", "Pain during sex"]
@@ -209,6 +209,10 @@ side = "Bleeding, infection, blood clots, and harm to nearby organs can happen. 
 key = "mpfib"
 cite = "MedlinePlus Medical Encyclopedia (U.S. National Library of Medicine). Uterine fibroids. Reviewed March 17, 2026. Read November 1, 2026."
 url = "https://medlineplus.gov/ency/article/000914.htm"
+[[refs]]
+key = "baird"
+cite = "Baird DD, Dunson DB, Hill MC, Cousins D, Schectman JM. High cumulative incidence of uterine leiomyoma in black and white women: ultrasound evidence. American Journal of Obstetrics and Gynecology. 2003;188(1):100-107. Read November 1, 2026 (abstract record)."
+url = "https://doi.org/10.1067/mob.2003.99"
 [[refs]]
 key = "owh"
 cite = "Office on Women’s Health, U.S. Department of Health and Human Services. Uterine fibroids. Updated February 28, 2025. Read November 1, 2026."

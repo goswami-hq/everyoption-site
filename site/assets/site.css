@@ -43,7 +43,7 @@ h1 { font: 400 clamp(2.375rem, 7.2vw, 4.125rem)/1.06 var(--serif); letter-spacin
 h2 { font: 400 clamp(1.5625rem, 3.4vw, 2rem)/1.2 var(--serif); letter-spacing: -0.015em; margin: 44px 0 10px; text-wrap: balance; }
 h3 { font-size: 1.125rem; margin: 22px 0 6px; }
 p { margin: 0 0 13px; }
-.lede { font-size: clamp(1.1875rem, 2.3vw, 1.4375rem); line-height: 1.5; max-width: 32em; }
+.lede { font-size: clamp(1.1875rem, 2vw, 1.25rem); line-height: 1.5; max-width: 32em; }   /* one lede size on every page: 19 px phone, 20 px desktop (outside feedback batch, his yes 2026-11-30) */
 .muted { color: var(--muted); }
 .small { font-size: 0.9375rem; }
 
@@ -495,7 +495,7 @@ ul.history li { display: flex; align-items: center; justify-content: space-betwe
 ul.history .undo { flex: none; }
 @media (prefers-color-scheme: dark) { input[type="checkbox"][aria-invalid="true"] { outline-color: #f2b8b5; } fieldset[aria-invalid="true"] legend { color: #f2b8b5; } }
 /* Job 22: four menu links on one line on phones (the header wrapped once "For physicians" was added). */
-@media (max-width: 480px) { nav.top { width: 100%; justify-content: space-between; column-gap: 6px; flex-wrap: nowrap; font-size: clamp(0.75rem, 3.55vw, 0.90625rem); white-space: nowrap; } nav.top a { min-width: 0; padding: 0 2px; } }
+@media (max-width: 480px) { nav.top { width: 100%; justify-content: center; gap: 0 14px; flex-wrap: wrap; font-size: 0.9375rem; white-space: nowrap; } nav.top a { min-width: 0; padding: 0 2px; } }   /* every link shows, in two rows (outside feedback batch, his yes 2026-11-30) */
 /* Job 22 design pass (phone screenshots, 390 px): sign out on one line; procedure names get the row; office legends
    clear of their divider; breathing room under the search button. */
 #signout { white-space: nowrap; flex: none; }
@@ -551,8 +551,7 @@ nav.top a[aria-current] { color: var(--cream); }
 .home-page .hero label, .home-page .hero .find-label { color: var(--cream); font-weight: 600; }
 .home-page .hero .find-label { margin: 0 0 8px; font-size: 1rem; }
 .home-page .hero label { display: block; font-size: 0.9375rem; margin-bottom: 4px; }
-.home-page .hero input, .home-page .hero select { background: var(--cream); color: #22302b; border: 0; border-radius: 8px; min-height: 54px; width: 100%; }
-.home-page .hs-row button { background: var(--gold); color: var(--night); border-radius: 8px; min-height: 54px; }
+.home-page .hero input, .home-page .hero select { background: var(--cream); color: #22302b; border: 0; border-radius: 12px; height: 48px; min-height: 48px; width: 100%; }
 .hs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .hs-row .f { flex: 1 1 150px; min-width: 0; } .hs-row .f-zip { flex: 1 1 120px; }
 .hs-status { margin: 6px 0 0; min-height: 1.2em; font-size: 0.9375rem; color: var(--gold); }
@@ -661,7 +660,7 @@ nav.crumbs li + li::before { content: "›"; margin: 0 8px; color: var(--muted);
 nav.crumbs a { color: var(--muted); }
 /* Architecture review 2026-11-06: a 44px tall hit area on each crumb without moving the line (Emil: hit areas). */
 nav.crumbs a { display: inline-block; padding: 12px 0; margin: -12px 0; }
-.city-page p.answer { font-size: 1.0625rem; }
+.city-page p.answer { font-size: 1.125rem; }
 .city-page section.tier > h3 { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin: 0 0 4px; color: var(--accent); }
 .city-page .towns, .city-page .find-own { margin-top: 10px; }
 /* Job platform-main-0013: local facts under the answer; Likely cards grouped by town with jump links */
@@ -719,7 +718,6 @@ a.compare-link:active { transform: scale(0.99); }
 .cov-several ul { list-style: none; margin: 0; padding: 0; }
 .cov-several a { padding: 8px 0; }
 .home-cov { margin: 10px 0 0 18px; }
-@media (max-width: 559px) { nav.top a[href="/insurance/"] { display: none; } }   /* no room for a sixth item without a second row; footer and contextual links carry it */
 .table-scroll { overflow-x: auto; border-radius: var(--radius); background: var(--card); margin: 12px auto 8px; }
 table.glance { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.45; }
 table.glance th, table.glance td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
@@ -962,8 +960,7 @@ li.proc > .act-msg:not(:empty) { margin-top: 8px; }
 .condition-page:not(.options-page) .hero-cond .find-intro { line-height: 1.45; margin-bottom: 10px; }
 .condition-page:not(.options-page) .hero-cond form.zip { padding: 12px 16px 14px; gap: 10px; }
 .condition-page:not(.options-page) .hero-cond form.zip label { margin-bottom: 3px; }
-.condition-page:not(.options-page) .hero-cond form.zip input, .condition-page:not(.options-page) .hero-cond form.zip select { min-height: 44px; height: 44px; }
-.condition-page:not(.options-page) .hero-cond form.zip button { min-height: 44px; }
+.condition-page:not(.options-page) .hero-cond form.zip input, .condition-page:not(.options-page) .hero-cond form.zip select { min-height: 48px; height: 48px; }
 
 /* Fix A (his yes, ai-hq HQ chat 2026-11-15 17:38 CT): the condition strip under the trail on every page of a condition
    (tools/trail.py strip_html, lib/cities.mjs strip). One row; the current page is filled with the condition's colour.
@@ -977,12 +974,10 @@ nav.cond-strip a { display: inline-flex; align-items: center; min-height: 44px; 
 nav.cond-strip a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 @media (hover: hover) and (pointer: fine) { nav.cond-strip a:not([aria-current]):hover { border-color: var(--accent); color: var(--accent); } }
 @media (max-width: 480px) {
-  /* phones: one row of equal tabs across the width, so all of them show; a long name wraps to two short lines */
-  nav.cond-strip { margin-bottom: 10px; }
-  nav.cond-strip ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; overflow: visible; }
-  nav.cond-strip a { display: flex; justify-content: center; text-align: center; min-height: 44px; height: 100%; padding: 4px 6px; border-radius: 12px;
-    white-space: normal; line-height: 1.15; font-size: 0.8125rem; }
-  nav.cond-strip .cs-more { display: none; }
+  /* phones: one row that scrolls sideways, edge to edge; full names, no wrapping (outside feedback batch, his yes 2026-11-30) */
+  nav.cond-strip { margin: 0 -22px 10px; }
+  nav.cond-strip ul { padding: 0 22px; scroll-padding-inline: 22px; gap: 6px; }
+  nav.cond-strip a { padding: 0 12px; font-size: 0.875rem; }
 }
 
 /* Fix C (his yes, 2026-11-15 17:50 CT): the Conditions page. One card per condition, its name to the quick guide, then
@@ -1007,9 +1002,6 @@ ul.find-hubs { padding-left: 1.2em; }
 ul.find-hubs li { margin: 6px 0; }
 ul.find-hubs a { display: inline-block; padding: 10px 0; margin: -10px 0; font-weight: 600; }
 
-/* Fix D (2026-11-15): "Find a doctor" is longer than "Directory". On phones Home leaves the menu (the logo is the way
-   home, as on most sites), so the four items keep their spacing. */
-@media (max-width: 480px) { nav.top a[href="/"] { display: none; } }
 
 /* His notes, 2026-11-15 18:01 CT: the condition box starts empty and reads as something to choose; both boxes the same
    height so the labels line up (iOS draws a select taller than an input). */
@@ -1024,6 +1016,7 @@ select[aria-invalid="true"] { border-color: #a82a1e; box-shadow: 0 0 0 1px #a82a
 .find-search .hs-row .f-zip { flex: 1 1 140px; }
 /* home search: the condition box gets the larger share, so "Select a condition" shows whole; on a narrow phone it takes its own row */
 .home-page .hs-row .f:first-child { flex: 3 1 205px; } .home-page .hs-row .f-zip { flex: 2 1 105px; }
+@media (max-width: 480px) { .home-page .hs-row .f:first-child { flex-basis: 100%; } .home-page .hs-row .f-zip { flex: 1 1 9.5em; } }   /* ZIP box wide enough for its whole hint, beside the button (outside feedback batch, his yes 2026-11-30) */
 
 /* Walkthrough 2026-11-15 (his "Yes", HQ chat 20:00 CT): the name lookup right under the Find a doctor search (finding 7);
    jump links over the deep page's full list (finding 8); the home search's Terms line readable on the dark hero (finding 10). */
@@ -1209,7 +1202,7 @@ details.ins-fold > .fold-body { padding: 4px 16px 12px; border-top: 1px solid va
 .vcard-btn { position: absolute; right: 8px; bottom: 8px; color: var(--pine); --play-ink: #fffdf8; }
 .vcard-btn svg { display: block; width: 38px; height: 38px; filter: drop-shadow(0 4px 10px rgba(20, 30, 25, .35)); }
 @media (prefers-color-scheme: dark) { .vcard-btn { --play-ink: #1c1a17; } }
-.vcard-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin: 10px 0 2px; font: 400 1.0625rem/1.3 var(--serif); }
+.vcard-title { display: block; margin: 10px 0 2px; font: 400 1.0625rem/1.3 var(--serif); }
 .vcard-len { display: block; color: var(--muted); font-size: 0.875rem; }
 .vcard:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .vcard:active .vcard-still { transform: scale(.985); }
@@ -1245,3 +1238,37 @@ details.ins-fold > .fold-body { padding: 4px 16px 12px; border-top: 1px solid va
 .vsheet:target:not([open]) { display: block; position: fixed; inset: 0; z-index: 50; margin: auto; height: fit-content; box-shadow: 0 0 0 100vmax rgba(22, 20, 17, .62); }
 @media (prefers-reduced-motion: reduce) { .vsheet[open] { animation: none; } .vcard-still img, .vcard-still { transition: none; } .vcard:hover .vcard-still img { transform: none; } }
 .vsheet:focus, .vsheet:focus-visible { outline: none; }
+/* Outside feedback batch item 3 (his yes 2026-11-30): benefit line on top, full procedure name below it, smaller. */
+.fork-list .benefit { display: block; color: var(--ink, inherit); font-size: 1rem; line-height: 1.35; margin-top: 4px; }
+.fork-list .benefit + .proc { margin-top: 2px; font-size: 0.875rem; }
+.cond-card .benefit { margin: 4px 0 0; font-size: 1rem; line-height: 1.35; }
+.cond-card .benefit + .cond-proc { margin-top: 2px; font-size: 0.875rem; }
+.embo-line { margin: 12px 0 0 18px; line-height: 1.5; }   /* same left edge as "And more options coming soon." (.more-soon) */
+/* Home cards on wide screens: name, benefit line and procedure name stacked in the first column, the count beside them
+   (design review, job 0025: the benefit line had fallen into the middle column). Phones keep one column (max-width 760px). */
+@media (min-width: 761px) {
+  .fork-list.stops a { grid-template-columns: minmax(0, 1fr) auto; }
+  .fork-list.stops a > :not(.count) { grid-column: 1; }
+  .fork-list.stops a > .count { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+/* Outside feedback batch, layout items (his yes 2026-11-30; docs/condition-pattern.md "One look across pages"). */
+/* Plain zeros: Atkinson Hyperlegible Next draws a slashed zero and has no plain one, so the ten digits come from the
+   site's Instrument Sans (already in /assets/fonts). Declared after the Atkinson faces, so these win for 0-9. size-adjust
+   93.4%: Instrument Sans digits stand 73 units tall to Atkinson's 68.2, so the digits match the letters (design review, job 0025). */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0030-0039; size-adjust: 93.4%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0030-0039; size-adjust: 93.4%; }
+/* One action colour for every search button and the notice's OK, on every page (the site's own terracotta). */
+:root { --action: #b3472a; --action-ink: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --action: #ef9c72; --action-ink: #26150e; } }
+/* One search form: 48 px boxes with 12 px corners; one pill button, 48 px, in the action colour. */
+form.zip input, form.zip select, .hs-row input, .hs-row select, .ins-pick select, .dir-search input { height: 48px; min-height: 48px; border-radius: 12px; }
+form.zip button, .hs-row button, .home-page .hs-row button, .ins-pick-hub button, .eo-notice .eo-notice-ok { background: var(--action); color: var(--action-ink); border-radius: 999px; }
+form.zip button, .hs-row button, .home-page .hs-row button, .ins-pick-hub button { height: 48px; min-height: 48px; padding: 0 24px; font: 600 1.03125rem/1 var(--sans); }
+@media (max-width: 480px) { .home-page .hs-row button { flex: 1 0 auto; width: auto; padding: 0 20px; } .find-search .hs-row .f-zip { flex: 1 1 9.5em; } .find-search .hs-row button { flex: 1 0 auto; } }
+/* One main width for the wide pages: the condition pages' columns line up with the header and the home page. */
+@media (min-width: 481px) { .condition-page:not(.options-page) main > .wrap { padding-left: var(--gut); padding-right: var(--gut); } }
+/* Condition pages on desktop: the finder column follows the reader down the page instead of leaving an empty column;
+   it scrolls normally until its end shows, then stays (a column taller than the screen is never cut off). */
+@media (min-width: 1021px) { .cond-grid:not(.no-finder) > .results-col { position: sticky; bottom: 24px; align-self: end; } }
+@media (max-width: 480px) { .options-page main > .wrap > nav.cond-strip { max-width: none; margin-left: -22px; margin-right: -22px; } }

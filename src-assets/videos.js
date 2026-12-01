@@ -94,7 +94,10 @@
     var chips = group.querySelectorAll(".vchip");
     var cards = document.querySelectorAll(".vcards .vcard-li");
     var status = document.getElementById("vchips-status");
-    group.hidden = false;
+    // Outside feedback batch (his yes 2026-11-30): the chips stay hidden until there are at least 3 topics to choose from.
+    var topics = {};
+    for (var t = 0; t < cards.length; t++) topics[cards[t].getAttribute("data-cond")] = 1;
+    if (Object.keys(topics).length >= 3) group.hidden = false;
     group.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest(".vchip");
       if (!b) return;
