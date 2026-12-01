@@ -350,7 +350,7 @@ review before launch.
   `pattern`, `first-screen`). Condition banners keep their own replay. Banners keep their current story and layout; only
   the art style moves toward the brand (his words 2026-11-09, L594: "I like the banners as they are currently").
 - **Card names:** "Fibroids", "Enlarged prostate", "Arthritis pain" (stays general: other joints will come, his words
-  2026-11-30) with the benefit line "Eases knee arthritis pain" and, below it, "Genicular (knee) artery
+  2026-11-30) with the benefit line "Can ease knee arthritis pain" (graded, his "Yes , graded" 2026-11-30) and, below it, "Genicular (knee) artery
   embolization (GAE)" (his words 2026-11-04, L419 and L420; card layout from the outside feedback batch 2026-11-30), "Chronic pelvic pain" (his words 2026-11-04, L426). A card
   opens its simple page; a condition with a comparison page carries `data-compare` for the Conditions loop (node
   `walkthrough-fixes.test.mjs`).

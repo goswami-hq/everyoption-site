@@ -50,7 +50,7 @@
     ],
     "card": {
       "name": "Arthritis pain",
-      "benefit": "Eases knee arthritis pain",
+      "benefit": "Can ease knee arthritis pain",
       "line": "Genicular (knee) artery embolization (GAE)",
       "color": "gae"
     },
@@ -94,7 +94,7 @@
     ],
     "card": {
       "name": "Bleeding hemorrhoids",
-      "benefit": "Stops hemorrhoid bleeding without surgery",
+      "benefit": "Can stop hemorrhoid bleeding without surgery",
       "line": "Hemorrhoid artery embolization (HAE)",
       "color": "hem"
     },
