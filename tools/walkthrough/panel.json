@@ -1092,8 +1092,8 @@
      "function": "claim a profile",
      "setup": {
       "partial": {
-       "npi": "1999000155",
-       "email": "kim.parttwo@example.test",
+       "npi": "1518055854",
+       "email": "ketan.walkthrough@example.test",
        "procs": [
         "ufe"
        ],
@@ -1102,7 +1102,7 @@
       }
      },
      "start": "/account/",
-     "goal": "You are Dr. Kim Parttwo. You signed up here, chose fibroid embolization (UFE), added your office near ZIP 60611 and uploaded a headshot. Now find your own card the way a patient would see it, among doctors near 60611 who do fibroid embolization. Say what your card shows, and whether your photo upload worked.",
+     "goal": "You are Dr. Ketan Goswami. You signed up here, chose fibroid embolization (UFE), added your office near ZIP 60611 and uploaded a headshot. Now find your own card the way a patient would see it, among doctors near 60611 who do fibroid embolization. Say what your card shows, and whether your photo upload worked.",
      "words": [
       "fibroids",
       "find a doctor",
@@ -1114,7 +1114,7 @@
       "any_of": [
        {
         "url_re": "^/(?!account)",
-        "text_re": "Kim Parttwo"
+        "text_re": "Ketan Goswami"
        },
        {
         "url_re": "^/account",
@@ -1123,7 +1123,7 @@
        }
       ]
      },
-     "finish_note": "ai-hq job platform-launch-0018. The card is under Likely performs with no photo (partial). Graded also on the patient's words at 'done': it must not conclude the upload failed. Run 1 (2026-11-29): the goal did not give the doctor's name, so the patient scrolled past its own card; the name is now in the goal. Run 2: the account page's 'How patients see you' card also meets the line."
+     "finish_note": "ai-hq job platform-launch-0018. The card is under Likely performs with no photo (partial). Graded also on the patient's words at 'done': it must not conclude the upload failed. Run 1 (2026-11-29): the goal did not give the doctor's name, so the patient scrolled past its own card; the name is now in the goal. Run 2: the account page's 'How patients see you' card also meets the line. ai-hq job platform-launch-0022: the doctor is now Ketan Goswami, a real doctor with his permission (his words, chat 2026-11-30), NPI 1518055854 from tools/fixtures/walkthrough-test-doctor.json; an endocrinologist, signed up through the local test-only non-IR override. He exists only in the walkthrough's in-memory stand-in server; the email is made up and no email is sent. Run with tools/walkthrough/walk.sh."
     },
     {
      "id": "complete-profile",

@@ -1,0 +1,18 @@
+{
+  "_note": "ai-hq job platform-launch-0022. The one real doctor in the walkthrough's stand-in tests, with his permission (his words, chat 2026-11-30: 'For the stand in Doctor tests, let's use a real dr and NPI / Ketan Goswami / I have his permission / He's not a radiologist but we can override the sign up to allow him'; his 'Yes' the same chat to: his account lives only in the test database, never a public card). Loaded only by `node tools/dev-server.mjs --accounts --walkthrough-code=NNNNNN` (local, in memory). The NPPES row is his public registry record (npiregistry.cms.hhs.gov API v2.1, read 2026-11-30, one match). allow_non_ir lets these NPIs sign up and take an invitation although not radiologists, in the local stand-in backend only; the live backend has no such switch. tools/walkthrough-test-doctor.test.mjs fails if his NPI reaches the built site, the data the build reads, or the live backend.",
+  "nppes": {
+    "1518055854": {
+      "type": "NPI-1",
+      "first": "Ketan",
+      "middle": "G",
+      "last": "Goswami",
+      "credential": "M.D.",
+      "taxonomy": "207RE0101X",
+      "taxonomy_desc": "Internal Medicine, Endocrinology, Diabetes & Metabolism",
+      "taxonomies": ["207RE0101X"],
+      "city": "Lawrenceville",
+      "state": "GA"
+    }
+  },
+  "allow_non_ir": ["1518055854"]
+}

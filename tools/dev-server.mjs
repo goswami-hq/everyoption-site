@@ -31,7 +31,11 @@ const FIX = JSON.parse(readFileSync(path.join(HERE, "fixtures", "accounts.json")
 // --seed=<module>: a module whose seed() returns { backend, env, cookies } (made-up accounts for browser checks).
 const seedArg = process.argv.find((a) => a.startsWith("--seed="));
 const seeded = seedArg ? await (await import(path.resolve(seedArg.slice(7)))).seed() : null;
-const backend = seeded ? seeded.backend : withAccounts ? localBackend({ nppes: FIX.nppes, listings: FIX.listings, radiologists: FIX.radiologists, doximity: process.argv.includes("--doximity"), geocodes: FIX.geocodes }) : null;
+// ai-hq job platform-launch-0022: with --walkthrough-code the walkthrough's one real test doctor (his permission; his
+// words, chat 2026-11-30) joins the made-up ones, in this in-memory stand-in only, with the test-only non-IR override.
+const wcOn = withAccounts && !seeded && process.argv.some((a) => /^--walkthrough-code=\d{6}$/.test(a));
+const TDOC = wcOn ? JSON.parse(readFileSync(path.join(HERE, "fixtures", "walkthrough-test-doctor.json"), "utf8")) : { nppes: {}, allow_non_ir: [] };
+const backend = seeded ? seeded.backend : withAccounts ? localBackend({ nppes: { ...FIX.nppes, ...TDOC.nppes }, listings: FIX.listings, radiologists: FIX.radiologists, doximity: process.argv.includes("--doximity"), geocodes: FIX.geocodes, allowNonIr: TDOC.allow_non_ir }) : null;
 const origin = `http://localhost:${port}`;
 // ai-hq job platform-launch-0018 (patient walkthrough; local stand-in accounts only): a model patient cannot read email
 // or pick a file. --walkthrough-code=NNNNNN makes typing that code on the code step count as typing the code last
@@ -176,7 +180,7 @@ http.createServer(async (req, res) => {
     const q = url.searchParams, npi = q.get("npi") || "", email = (q.get("email") || "").toLowerCase(), svc = makeService(backend, { origin });
     const ctx = { ip: "192.0.2." + (1 + (wcIp++ % 250)) };
     try {
-      const s = await svc.signup({ npi, email, specialty: "ir", agree: true, ...(q.get("from") ? { from: q.get("from") } : {}) }, ctx);
+      const s = await svc.signup({ npi, email, agree: true, ...(TDOC.allow_non_ir.includes(npi) ? { specialty: "other", specialty_other: "Endocrinology" } : { specialty: "ir" }), ...(q.get("from") ? { from: q.get("from") } : {}) }, ctx);
       if (!s.challenge || s.signin || s.npi_taken) return asJSON(res, { error: "not_a_new_signup" });
       const u = await svc.useCode({ challenge: s.challenge, code: lastCodeTo(email) }, ctx);
       const acct = await svc.session(u.session);
