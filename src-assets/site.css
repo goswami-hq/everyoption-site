@@ -1243,13 +1243,21 @@ details.ins-fold > .fold-body { padding: 4px 16px 12px; border-top: 1px solid va
 .fork-list .benefit + .proc { margin-top: 2px; font-size: 0.875rem; }
 .cond-card .benefit { margin: 4px 0 0; font-size: 1rem; line-height: 1.35; }
 .cond-card .benefit + .cond-proc { margin-top: 2px; font-size: 0.875rem; }
-.embo-line { margin: 12px 0 0; line-height: 1.5; }
+.embo-line { margin: 12px 0 0 18px; line-height: 1.5; }   /* same left edge as "And more options coming soon." (.more-soon) */
+/* Home cards on wide screens: name, benefit line and procedure name stacked in the first column, the count beside them
+   (design review, job 0025: the benefit line had fallen into the middle column). Phones keep one column (max-width 760px). */
+@media (min-width: 761px) {
+  .fork-list.stops a { grid-template-columns: minmax(0, 1fr) auto; }
+  .fork-list.stops a > :not(.count) { grid-column: 1; }
+  .fork-list.stops a > .count { grid-column: 2; grid-row: 1 / span 3; }
+}
 
 /* Outside feedback batch, layout items (his yes 2026-11-30; docs/condition-pattern.md "One look across pages"). */
 /* Plain zeros: Atkinson Hyperlegible Next draws a slashed zero and has no plain one, so the ten digits come from the
-   site's Instrument Sans (already in /assets/fonts). Declared after the Atkinson faces, so these win for 0-9. */
-@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0030-0039; }
-@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0030-0039; }
+   site's Instrument Sans (already in /assets/fonts). Declared after the Atkinson faces, so these win for 0-9. size-adjust
+   93.4%: Instrument Sans digits stand 73 units tall to Atkinson's 68.2, so the digits match the letters (design review, job 0025). */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0030-0039; size-adjust: 93.4%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0030-0039; size-adjust: 93.4%; }
 /* One action colour for every search button and the notice's OK, on every page (the site's own terracotta). */
 :root { --action: #b3472a; --action-ink: #ffffff; }
 @media (prefers-color-scheme: dark) { :root { --action: #ef9c72; --action-ink: #26150e; } }
