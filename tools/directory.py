@@ -262,10 +262,11 @@ def letter_body(by, k, e):
 
 
 def routes(by):
-    """site/_routes.json: the profile function runs for /doctors/* except the static search and A to Z pages."""
+    """site/_routes.json: the profile function runs for /doctors/* except the static search and A to Z pages; the arrival counter for "/"."""
     # The city functions run for the conditions marked "routed" in content/conditions.json (see registry.routed()).
     cities = [x for s in registry.routed() for x in (f"/{s}/doctors", f"/{s}/doctors/*")]
-    return {"version": 1, "include": ["/api/*", "/doctors/*"] + cities, "exclude": ["/doctors/"] + [f"/doctors/{k}/" for k in by]}
+    # "/" (the home page only, exact match): functions/index.js counts arrivals by ?src= (job platform-marketing-0046).
+    return {"version": 1, "include": ["/", "/api/*", "/doctors/*"] + cities, "exclude": ["/doctors/"] + [f"/doctors/{k}/" for k in by]}
 
 
 def indexed(recs, setting):

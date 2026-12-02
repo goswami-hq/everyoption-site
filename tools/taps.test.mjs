@@ -120,6 +120,6 @@ test("schema and migration agree on the table and the function", () => {
     assert.match(s, /on conflict \(day, npi, proc, kind, src\) do update set n = contact_taps\.n \+ 1/);
     assert.match(s, /revoke all on function eo_tap\(text, text, text, text\) from public, anon, authenticated/);
   }
-  assert.match(schema, /'hidden_profiles','contact_taps'\] loop/);
+  assert.match(schema, /'hidden_profiles','contact_taps'(,'arrivals')?\] loop/);
   assert.match(mig, /force row level security/);
 });
