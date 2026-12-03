@@ -234,10 +234,19 @@ create table contact_taps (
   primary key (day, npi, proc, kind, src)
 );
 
+-- Home-page arrivals by source (supabase/migrations/2026-12-01-arrivals.sql): a count per day and listed source code;
+-- nothing about the visitor.
+create table arrivals (
+  day date not null,
+  src text not null constraint arrivals_src_check check (src in ('ig', 'tt', 'yt', 'fb', 'x', 'pad-im1', 'card-im1')),
+  n integer not null default 0,
+  primary key (day, src)
+);
+
 -- Row level security: on everywhere, no policies, so only the service role gets in.
 do $$ declare t text; begin
   foreach t in array array['accounts','profiles','login_links','codes','invitations','radiologist_names','sessions',
-                           'identity_checks','attestations','edits','exceptions','waitlist','rate_hits','procedures','hidden_profiles','contact_taps'] loop
+                           'identity_checks','attestations','edits','exceptions','waitlist','rate_hits','procedures','hidden_profiles','contact_taps','arrivals'] loop
     execute format('alter table %I enable row level security', t);
     execute format('alter table %I force row level security', t);
     execute format('revoke all on %I from anon, authenticated', t);
@@ -281,6 +290,14 @@ security definer set search_path = public as $$
   on conflict (day, npi, proc, kind, src) do update set n = contact_taps.n + 1;
 $$;
 revoke all on function eo_tap(text, text, text, text) from public, anon, authenticated;
+
+-- One home-page arrival: add 1 in one statement (the day is the server's UTC date).
+create function eo_arrival(p_src text) returns void language sql
+security definer set search_path = public as $$
+  insert into arrivals (day, src, n) values ((now() at time zone 'utc')::date, p_src, 1)
+  on conflict (day, src) do update set n = arrivals.n + 1;
+$$;
+revoke all on function eo_arrival(text) from public, anon, authenticated;
 
 -- A link works once and only before it expires: mark used and return it in one statement.
 create function eo_consume_link(p_hash text) returns setof login_links language sql security definer
