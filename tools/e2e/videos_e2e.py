@@ -61,7 +61,19 @@ def main():
                 el = pg.get_by_role("link", name=f"Every Option on {nm}")
                 check(f"{tag} header icon {nm} named", el.count() == 1, el.count())
             check(f"{tag} home: four channel buttons", pg.locator(".watch .chan").count() == 4)
-            has_film = pg.locator(".watch a.vid-play").count() == 1
+            has_film = pg.locator(".watch a.vcard").count() == 1
+            if has_film:   # job platform-web-design-0027: the home film is the Videos page card and opens the same film box
+                check(f"{tag} home: film card shows no description or words fold", pg.locator(".watch-film .vcard-li details, .watch-film > p").count() == 0)
+                pg.locator(".watch a.vcard").click()
+                pg.wait_for_timeout(400)
+                hd = pg.locator(".watch dialog.vsheet[open]")
+                check(f"{tag} home: card opens the film box", hd.count() == 1)
+                if hd.count():
+                    check(f"{tag} home: box holds the words fold", hd.locator("details.vid-words").count() == 1)
+                    hd.locator("a.vsheet-close").click()
+                    pg.wait_for_timeout(300)
+                    check(f"{tag} home: close stops the film", pg.locator(".watch iframe.vid-player").count() == 0)
+                outside.clear()
             r = pg.goto(a.origin + "/videos/", wait_until="networkidle")
             if not has_film:
                 check(f"{tag} /videos/ absent with no film", r.status == 404, r.status)
