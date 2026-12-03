@@ -165,33 +165,6 @@ def paras(text, cls):
     return "".join(f'<p class="{cls}">{e(l.strip())}</p>' for l in str(text).splitlines() if l.strip())
 
 
-def film(v, ver=lambda u: u, level=3, page_link=True, page_name=None):
-    """One film: our still with a play button (a link to YouTube; videos.js loads the player in place on tap), its title,
-    length, one line, the words in a fold, and a link to its page."""
-    test = bool(v.get("test_only"))
-    mark = f' {TEST_MARK}' if test else ""
-    t = e(v["title"])
-    label = f"Play the film: {v['title']} ({length(v['seconds'])})"
-    flag = ('<p class="vid-test">Test only: shows the layout on the dev site. Not a real video; it never ships.</p>'
-            if test else "")
-    link = ""
-    if page_link and v["page"]:
-        link = f'<p class="vid-more"><a href="{e(v["page"])}">{e(page_name or v["page"])}</a></p>'
-    body = "".join(f"<p>{e(l)}</p>" for l in words(v))
-    note = f'\n<p class="vid-note">{e(v["note"])}</p>' if v.get("note") else ""   # his item 5 A, 2026-11-17
-    # credit (optional): the sound credit line, e.g. "Music and sound generated with AI (Stable Audio)" (ai-hq launch
-    # approval 2026-11-18, his yes 09:00 CT).
-    note += f'\n<p class="vid-note vid-credit">{e(v["credit"])}</p>' if v.get("credit") else ""
-    a = v["aspect"].replace(":", " / ")
-    return f"""<figure class="vid" data-aspect="{e(v['aspect'])}"{mark}>
-<div class="vid-frame" style="aspect-ratio: {a}"><a class="vid-play" href="https://www.youtube.com/watch?v={e(v['youtube_id'])}" data-yt="{e(v['youtube_id'])}" data-title="{t}" aria-label="{e(label)}" rel="noopener" target="_blank">{still(v, ver)}<span class="vid-btn">{PLAY}</span></a></div>
-<figcaption>{flag}<h{level} class="vid-title">{t}</h{level}>
-<p class="vid-len">{e(length(v['seconds']))}</p>
-{paras(v['description'], "vid-line")}{note}
-<details class="vid-words"><summary>Read the words in the film</summary><div class="vid-words-in">{body}</div></details>
-{link}</figcaption></figure>"""
-
-
 # The calmer Videos page (ai-hq job platform-web-design-0021; his words, chat 2026-11-27: "we need to make the videos
 # section less chaotic, less busy, more organized, more easily viewed", then "Yes agree with the one decision / Build
 # it"). A card is the still, the title and the length only; it opens the film's sheet: the player with the description,
@@ -327,7 +300,9 @@ COMPACT_LINE = "Our first short films are on the way. Follow us to see them."
 
 def home_band(rows, ver=lambda u: u):
     """Home "Watch and follow": the brand film and the four channel buttons; channel buttons only, compact, until the
-    brand film has a YouTube ID."""
+    brand film has a YouTube ID. The film is the Videos page's card (still, title, length) and opens the same film box
+    with the description, note, credit and words (ai-hq job platform-web-design-0027; his words, chat 2026-12-02: "the
+    brand video at the bottom of the home page never got the cleaning up job the videos page did")."""
     brand = next((v for v in shown(rows) if v["condition"] == "about"), None)
     if not brand:   # nothing to watch yet: follow only, channel names only
         return (f'<section class="watch watch-compact" aria-labelledby="watch-h"><h2 id="watch-h">{e(COMPACT_HEAD)}</h2>'
@@ -335,7 +310,7 @@ def home_band(rows, ver=lambda u: u):
     live = posting() | {"YouTube"}
     more = '<p class="watch-all"><a href="/videos/">All videos</a></p>'
     return (f'<section class="watch" aria-labelledby="watch-h"><div class="watch-head"><h2 id="watch-h">Watch and follow</h2>'
-            f'<p>{e(BAND_LINE if any(v["condition"] != "about" for v in shown(rows)) else ABOUT_ONLY_LINE)}</p></div><div class="watch-film">{film(brand, ver, page_link=False)}</div>'
+            f'<p>{e(BAND_LINE if any(v["condition"] != "about" for v in shown(rows)) else ABOUT_ONLY_LINE)}</p></div><div class="watch-film">{grid([brand], ver, page_link=False, cls="vcards vcards-one")}</div>'
             f'<div class="watch-links">{channels(live=live)}{more}</div></section>')
 
 

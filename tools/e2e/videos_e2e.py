@@ -61,7 +61,21 @@ def main():
                 el = pg.get_by_role("link", name=f"Every Option on {nm}")
                 check(f"{tag} header icon {nm} named", el.count() == 1, el.count())
             check(f"{tag} home: four channel buttons", pg.locator(".watch .chan").count() == 4)
-            has_film = pg.locator(".watch a.vid-play").count() == 1
+            has_film = pg.locator(".watch a.vcard").count() == 1
+            home_frame = None
+            if has_film:   # job platform-web-design-0027: the home film is the Videos page card and opens the same film box
+                check(f"{tag} home: film card shows no description or words fold", pg.locator(".watch-film .vcard-li details, .watch-film > p").count() == 0)
+                pg.locator(".watch a.vcard").click()
+                pg.wait_for_timeout(400)
+                hd = pg.locator(".watch dialog.vsheet[open]")
+                check(f"{tag} home: card opens the film box", hd.count() == 1)
+                if hd.count():
+                    check(f"{tag} home: box holds the words fold", hd.locator("details.vid-words").count() == 1)
+                    home_frame = hd.locator(".vsheet-frame").evaluate("e => Math.round(e.getBoundingClientRect().width)")
+                    hd.locator("a.vsheet-close").click()
+                    pg.wait_for_timeout(300)
+                    check(f"{tag} home: close stops the film", pg.locator(".watch iframe.vid-player").count() == 0)
+                outside.clear()
             r = pg.goto(a.origin + "/videos/", wait_until="networkidle")
             if not has_film:
                 check(f"{tag} /videos/ absent with no film", r.status == 404, r.status)
@@ -99,6 +113,9 @@ def main():
             pg.goto(a.origin + f"/videos/#{sid}", wait_until="networkidle")
             dlg = pg.locator(f"dialog#{sid}")
             check(f"{tag} sheet opens from its address", dlg.evaluate("d => d.open"))
+            if home_frame is not None:   # the home box is the Videos page box, player size included (reviewer, 2026-12-02)
+                vf = dlg.locator(".vsheet-frame").evaluate("e => Math.round(e.getBoundingClientRect().width)")
+                check(f"{tag} home box player as wide as the Videos page box", abs(vf - home_frame) <= 1, (home_frame, vf))
             check(f"{tag} no outside request with the sheet open", not outside, outside[:3])
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(200)

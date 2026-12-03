@@ -1110,14 +1110,13 @@ header.site nav.top { margin-left: auto; }
 .watch { margin: 44px 0 8px; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; display: grid; gap: 4px 36px; grid-template-columns: minmax(0, 1fr); }
 .watch h2 { margin-top: 0; }
 .watch-head p { margin-bottom: 4px; }
-.watch-film .vid-frame { max-width: 220px; }
-.watch-film .vid-title { font-size: 1.25rem; }
+.watch-film .vcards-one { margin: 8px 0 0; grid-template-columns: minmax(0, 180px); }   /* the brand film's card on the home band (job platform-web-design-0027) */
 .watch-all { margin: 12px 0 0; }
 .watch-all a { display: inline-block; padding: 10px 0; font-weight: 600; }
 @media (min-width: 760px) {
   .watch { padding: 30px 32px; grid-template-columns: 260px minmax(0, 1fr); grid-template-areas: "film head" "film links"; align-items: start; }
   .watch-film { grid-area: film; } .watch-head { grid-area: head; } .watch-links { grid-area: links; }
-  .watch-film .vid-frame { max-width: 260px; }
+  .watch-film .vcards-one { margin-top: 0; grid-template-columns: minmax(0, 220px); }
 }
 .watch-compact { display: block; }
 /* The header icons need the wide header on every page (as the home and condition pages already have), so menu and icons
