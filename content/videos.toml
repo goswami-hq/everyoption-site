@@ -73,3 +73,19 @@ still = "video-hysterectomy-short"
 still_alt = "A frame from the film with the words: Do I need a hysterectomy for fibroids?"
 transcript = "hysterectomy-short.txt"
 page = "/fibroids/"
+
+# ops/approvals/done/2026-11-29-prostate-all-treatments-short-v6.md (approved post); added by scripts/videos_sync.py (ai-hq), CLAUDE.md "Approved films onto the site"
+[[video]]
+key = "prostate-all-treatments-short"
+title = "Enlarged prostate (BPH) procedures compared: TURP, HoLEP, lift implants, steam and PAE"
+description = "Up all night to pee? If pills are not enough, here are five procedures for an enlarged prostate (benign prostatic hyperplasia, BPH), and how each one works.\nTURP and HoLEP are surgeries that remove prostate tissue through the penis. Lift implants pull the sides of the prostate apart, and steam treatment destroys some inner prostate tissue; both also work through the penis. Prostate artery embolization (PAE) works differently: a thin tube goes through a tiny skin nick at the wrist or groin, and tiny beads slow blood flow to the prostate so it shrinks over time. No cutting, and usually no urinary catheter. Strong evidence shows TURP surgery relieves symptoms most of the time. Early results for PAE are encouraging. In the trials that compared them, PAE eased symptoms about as much as TURP, with fewer side effects and a faster recovery. More men need a second treatment after PAE than after surgery. PAE is performed by interventional radiologists, a type of doctor."
+condition = "enlarged-prostate"
+order = 1
+youtube_id = "DnMmQkOPoc0"
+upload_date = "2026-12-01"
+seconds = 92
+aspect = "9:16"
+still = "video-prostate-all-treatments-short"
+still_alt = "A frame from the film with the words: Every option for BPH procedures"
+transcript = "prostate-all-treatments-short.txt"
+page = "/enlarged-prostate/"
