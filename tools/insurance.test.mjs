@@ -112,8 +112,13 @@ test("insurance pages: passed payer changes read in the past tense", () => {
   const pages = ["insurance", "knee-arthritis/insurance", "hemorrhoids/insurance"];
   for (const p of pages) {
     const t = read(p);
-    assert.doesNotMatch(t, /takes? effect|will take effect|Changes coming soon/i, p);
-    assert.doesNotMatch(t, /From December 1, 2026, it adds/, p);
+    // date-dependent (reviewer round 1): a future change may still say "takes effect"; a passed one may not
+    for (const m of t.matchAll(/(?:takes?|will take) effect (?:on )?([A-Z][a-z]+ \d{1,2}, \d{4})/g)) {
+      assert.ok(new Date(m[1]) > new Date(), `${p}: "${m[0]}" has passed; write it in the past tense`);
+    }
+    for (const m of t.matchAll(/From ([A-Z][a-z]+ \d{1,2}, \d{4}), it adds/g)) {
+      assert.ok(new Date(m[1]) > new Date(), `${p}: "${m[0]}" has passed; write it in the past tense`);
+    }
   }
   assert.match(read("insurance"), /<h2 id="changes">Recent changes<\/h2>/);
   assert.match(read("insurance"), /a new policy took effect December 1, 2026/);
