@@ -1,7 +1,7 @@
 // Tap to play (ai-hq job platform-web-design-0019; his words 2026-11-16 22:44 CT: "I like the YouTube idea"). Each film
 // is our own still image inside a link to youtube.com, so nothing from YouTube loads before a tap. A tap swaps in the
 // youtube-nocookie.com player in the same box (same size: no jump) and moves focus to it. Without JavaScript the link
-// opens the film on YouTube. Markup: tools/videos.py film() and sheet(); styles: site.css ".vid", ".vcard", ".vsheet".
+// opens the film on YouTube. Markup: tools/videos.py card() and sheet() (the home band uses the same card and box since job platform-web-design-0027); styles: site.css ".vid", ".vcard", ".vsheet".
 //
 // The calmer Videos page (ai-hq job platform-web-design-0021, his yes 2026-11-27): a card opens its film's sheet (a
 // <dialog>) and starts the film there; closing the sheet stops the film and puts the still back. The chips show one
