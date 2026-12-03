@@ -250,7 +250,7 @@ def hub_body(data, copy):
     return (crumbs([("Home", "/"), ("Insurance coverage", None)]) + f'<h1>{e(hub["h1"])}</h1><p class="lede">{e(hub["answer"])}</p>'
             + hub_pick() + header_notice(copy) +
             f'<h2 id="by-procedure">Coverage by procedure</h2><ul class="ins-links">{links}</ul>'
-            f'<h2 id="changes">Changes coming soon</h2><ul>{changes}</ul>'
+            f'<h2 id="changes">Recent changes</h2><ul>{changes}</ul>'
             f'<details class="ins-all ins-dataset"><summary><h2 id="dataset">Every insurer, every procedure</h2></summary>{legend(kinds, copy)}<div class="ins-hub">{"".join(rows)}</div></details>'
             f'<h2 id="ask">Questions to ask your plan</h2><ul>{asks}</ul>'
             # no next-check date: nothing scheduled keeps it (his "A3 remove it", HQ chat 2026-11-16 14:30 CT)

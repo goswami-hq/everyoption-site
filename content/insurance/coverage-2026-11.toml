@@ -42,7 +42,7 @@ dated = "In effect June 1, 2026"
 [policies.uhc-emb]
 name = "Vascular Embolization: Select Procedures (2026T0669A)"
 link = "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/index/commercial/vascular-embolization-select-procedures-12012026.pdf"
-dated = "Takes effect December 1, 2026"
+dated = "In effect December 1, 2026"
 [policies.uhcma-ufe]
 name = "Uterine Services and Procedures (MMP098.12)"
 link = "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/medadv-mp/uterine-services-procedures.pdf"
@@ -298,14 +298,14 @@ cell = "C07"
 chip = "not_covered"
 policy = "uhc-emb"
 checked = "2026-11-07"
-text = "Knee arthritis is listed as unproven, in a policy that takes effect December 1, 2026."
+text = "Knee arthritis is listed as unproven, in a policy that took effect December 1, 2026."
 [cells.gae.uhc-ma]
 cell = "C43"
 notice = true
 chip = "no_policy"
 policy = "uhcma-list"
 checked = "2026-11-08"
-text = "We found no Medicare Advantage policy that names this procedure, going by the titles and billing codes in UnitedHealthcare's list. We could not confirm which rules UnitedHealthcare applies to this procedure. From December 1, 2026, it adds an approval step for one embolization billing code on most of these plans, and we could not confirm that this applies to knee embolization. Ask your plan."
+text = "We found no Medicare Advantage policy that names this procedure, going by the titles and billing codes in UnitedHealthcare's list. We could not confirm which rules UnitedHealthcare applies to this procedure. On December 1, 2026, it added an approval step for one embolization billing code on most of these plans, and we could not confirm that this applies to knee embolization. Ask your plan."
 [cells.gae.anthem]
 cell = "C11"
 chip = "not_covered"
@@ -374,14 +374,14 @@ cell = "C08"
 chip = "not_covered"
 policy = "uhc-emb"
 checked = "2026-11-07"
-text = "Hemorrhoids are listed as unproven, in a policy that takes effect December 1, 2026."
+text = "Hemorrhoids are listed as unproven, in a policy that took effect December 1, 2026."
 [cells.hae.uhc-ma]
 cell = "C44"
 notice = true
 chip = "no_policy"
 policy = "uhcma-list"
 checked = "2026-11-08"
-text = "We found no Medicare Advantage policy that names this procedure, going by the titles and billing codes in UnitedHealthcare's list. We could not confirm which rules UnitedHealthcare applies to this procedure. From December 1, 2026, it adds an approval step for one embolization billing code on most of these plans, and we could not confirm that this applies to hemorrhoid embolization. Ask your plan."
+text = "We found no Medicare Advantage policy that names this procedure, going by the titles and billing codes in UnitedHealthcare's list. We could not confirm which rules UnitedHealthcare applies to this procedure. On December 1, 2026, it added an approval step for one embolization billing code on most of these plans, and we could not confirm that this applies to hemorrhoid embolization. Ask your plan."
 [cells.hae.anthem]
 cell = "C12"
 chip = "not_covered"
