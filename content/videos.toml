@@ -89,3 +89,20 @@ still = "video-prostate-all-treatments-short"
 still_alt = "A frame from the film with the words: Every option for BPH procedures"
 transcript = "prostate-all-treatments-short.txt"
 page = "/enlarged-prostate/"
+
+# ops/approvals/done/2026-11-29-knee-gae-short.md (approved post); added by scripts/videos_sync.py (ai-hq), CLAUDE.md "Approved films onto the site"
+[[video]]
+key = "knee-gae-short"
+title = "What is genicular artery embolization (GAE) for knee arthritis pain?"
+description = "Knee pain cutting your walks short? It could be knee arthritis. Here is what genicular artery embolization (GAE) is, in under 30 seconds.\nGAE is a newer treatment for knee arthritis pain. A thin tube goes through a tiny skin nick, usually in the groin and sometimes at the ankle, and tiny particles slow extra blood flow to the lining of the knee to calm swelling and pain. You keep your own knee, and you go home the same day. Early results are encouraging: about 7 out of 10 people had their knee pain cut at least in half. GAE aims to ease pain; it does not cure the arthritis, and doctors are still learning how much of this relief comes from the treatment itself. GAE is performed by interventional radiologists, a type of doctor."
+credit = "Music and sound generated with AI (Stable Audio)"
+condition = "knee-arthritis"
+order = 1
+youtube_id = "3xIS2Rd563M"
+upload_date = "2026-12-03"
+seconds = 28
+aspect = "9:16"
+still = "video-knee-gae-short"
+still_alt = "A frame from the film with the words: Knee pain cutting your walks short?"
+transcript = "knee-gae-short.txt"
+page = "/knee-arthritis/"
