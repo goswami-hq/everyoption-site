@@ -125,13 +125,19 @@ class ListRules(unittest.TestCase):
         self.assertLess(ch.index(">All<"), ch.index("Fibroids"))
         self.assertEqual(videos.chips(videos.shown(rows)[:1]), "")
 
-    def test_film_loads_nothing_from_youtube(self):
-        rows = videos.load(toml(dict(yt="aaaaaaaaaaa", date="2026-11-16")), release=False, slugs=SLUGS)
-        h = videos.film(rows[0])
+    def test_home_band_is_the_videos_card_and_box(self):
+        # job platform-web-design-0027: the home film is the Videos page card; the rest sits in its closed film box
+        rows = videos.load(toml(dict(yt="aaaaaaaaaaa", date="2026-11-16", extra='credit = "A credit."')), release=False, slugs=SLUGS)
+        h = videos.home_band(rows)
         self.assertNotIn("<iframe", h)
-        self.assertEqual(re.findall(r'src="([^"]+)"', h), ["/assets/media/video-brand-film-540.jpg"])
-        self.assertIn('aria-label="Play the film: A film (1 minute 35 seconds)"', h)
-        self.assertIn("<details", h)
+        self.assertEqual(h.count('class="vcard"'), 1)
+        self.assertIn('<dialog class="vsheet"', h)
+        before, box = h.split('<dialog class="vsheet"', 1)
+        for k in ("One line.", "A credit.", "Read the words in the film"):
+            self.assertNotIn(k, before)
+            self.assertIn(k, box)
+        self.assertIn('aria-label="Play the film: A film (1 minute 35 seconds)"', box)
+        self.assertEqual(set(re.findall(r'src="([^"]+)"', h)), {"/assets/media/video-brand-film-540.jpg"})
 
     def test_schema(self):
         rows = videos.load(toml(dict(yt="aaaaaaaaaaa", date="2026-11-16")), release=False, slugs=SLUGS)
