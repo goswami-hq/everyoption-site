@@ -106,6 +106,28 @@ test("the hub carries Dataset data, method, no next-check promise, and both date
   for (const c of ["/fibroids/insurance/", "/enlarged-prostate/insurance/", "/knee-arthritis/insurance/"]) assert.ok(t.includes(`href="${c}"`), c);
 });
 
+// ai-hq job platform-condition-pages-0031 (his "Yes do it", chat 2026-12-02): a payer change whose date has passed
+// reads in the past tense, and the hub box no longer says "coming soon" for it.
+test("insurance pages: passed payer changes read in the past tense", () => {
+  const pages = ["insurance", "knee-arthritis/insurance", "hemorrhoids/insurance"];
+  for (const p of pages) {
+    const t = read(p);
+    // date-dependent (reviewer round 1): a future change may still say "takes effect"; a passed one may not
+    for (const m of t.matchAll(/(?:takes?|will take) effect (?:on )?([A-Z][a-z]+ \d{1,2}, \d{4})/g)) {
+      assert.ok(new Date(m[1]) > new Date(), `${p}: "${m[0]}" has passed; write it in the past tense`);
+    }
+    for (const m of t.matchAll(/From ([A-Z][a-z]+ \d{1,2}, \d{4}), it adds/g)) {
+      assert.ok(new Date(m[1]) > new Date(), `${p}: "${m[0]}" has passed; write it in the past tense`);
+    }
+  }
+  assert.match(read("insurance"), /<h2 id="changes">Recent changes<\/h2>/);
+  assert.match(read("insurance"), /a new policy took effect December 1, 2026/);
+  for (const p of pages.slice(1)) {
+    assert.match(read(p), /in a policy that took effect December 1, 2026\./, p);
+    assert.match(read(p), /On December 1, 2026, it added an approval step/, p);
+  }
+});
+
 // Phone-length job platform-condition-pages-0008 (his "Yes", 2026-11-08 11:15 CT).
 const COVERAGE = [["fibroids/insurance", "ufe"], ["enlarged-prostate/insurance", "pae"], ["knee-arthritis/insurance", "gae"], ["hemorrhoids/insurance", "hae"]];
 
