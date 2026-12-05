@@ -103,13 +103,14 @@ test("a new doctor with no listing is placed at their office ZIP center when the
   assert.equal(await zipCenters(ASSETS)("ab"), null);
 });
 
-test("removal: a doctor who withdrew a procedure is in 'removed' even when a public page lists them; never-attested is not", async () => {
+test("removal: a doctor who withdrew a procedure is in 'removed' even when a public page lists them; so is one never added", async () => {
   const w = world(), c = await w.signIn(ANN, EMAIL[ANN], undefined, ["ufe"]);
   assert.equal((await c.post("attest", { procedures: ["pae"], agree: true })).status, 200);
   assert.equal((await c.post("withdraw", { procedure: "ufe" })).status, 200);
   const ufe = (await get(w, "/api/listings?procedure=ufe")).body;
   assert.deepEqual(ufe.removed, [ANN]); assert.equal(ufe.people.length, 0);
-  assert.deepEqual((await get(w, "/api/listings?procedure=gae")).body.removed, [], "GAE never attested: the public listing stands");
+  // 2026-12-04: a doctor who has listed procedures owns the list; a found "Likely" for one he did not add comes off.
+  assert.deepEqual((await get(w, "/api/listings?procedure=gae")).body.removed, [ANN], "GAE never added: the guess comes off");
   assert.equal((await get(w, "/api/listings?procedure=pae")).body.people[0].npi, ANN);
   assert.equal((await w.backend.data.many("attestations", { npi: ANN })).length, 2, "attestation records untouched");
   await c.post("attest", { procedures: ["ufe"], agree: true });
@@ -121,6 +122,20 @@ test("removal is the current holder's: a new holder after takeover does not inhe
   const rows = [{ npi: ANN, attested: [], offices: [], account: { id: "a2", npi: ANN, level: "full", name: "Ann" }, held: [] }];
   const ov = await overlayFor({ data: { overlay: async () => rows } }, "ufe");
   assert.deepEqual(ov.removed, []);
+});
+
+test("own list wins over found guesses: confirmed PAE/GAE/pelvic/HAE drops a found UFE; no list yet keeps it", async () => {
+  const acct = { id: "a1", npi: ANN, level: "full", name: "Ann" };
+  const own = [{ npi: ANN, attested: ["pae", "gae", "pelvic", "hae"], held: ["pae", "gae", "pelvic", "hae"], offices: [], account: acct }];
+  const ov = await overlayFor({ data: { overlay: async () => own } }, "ufe");
+  assert.deepEqual(ov.removed, [ANN]); assert.deepEqual(ov.people, []);
+  assert.deepEqual((await overlayFor({ data: { overlay: async () => own } }, "pae")).removed, []);
+  // Signed up but no procedure added yet: the found listing stands (the account page says it still shows).
+  const none = [{ npi: ANN, attested: [], held: [], offices: [], account: acct }];
+  assert.deepEqual((await overlayFor({ data: { overlay: async () => none } }, "ufe")).removed, []);
+  // Only an old holder's procedures restored (none of the current holder's own): not treated as his list.
+  const old = [{ npi: ANN, attested: ["pae"], held: [], offices: [], account: acct }];
+  assert.deepEqual((await overlayFor({ data: { overlay: async () => old } }, "ufe")).removed, []);
 });
 
 test("the request carries the procedure only, never the ZIP", () => {
