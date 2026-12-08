@@ -172,7 +172,9 @@ class Built(unittest.TestCase):
 
     def test_organization_sameas_unchanged(self):
         same = re.search(r'"sameAs": \[(.*?)\]', self.home).group(1)
-        self.assertEqual(same.count("http"), 4)
+        self.assertEqual(same.count("http"), 5)   # the four followed channels plus the Facebook Page (job platform-web-design-0030)
+        self.assertIn('"https://www.facebook.com/everyoptionmd"', same)
+        self.assertNotIn("facebook.com", re.search(r'<p id="follow".*?</p>', self.home, re.S).group(0))
 
     def test_footer_line_kept(self):
         self.assertIn('<p id="follow" class="follow"><strong>Follow Every Option:</strong>', self.home)

@@ -99,6 +99,10 @@ if SHOWN_VIDEOS:
 # His brand accounts (ai-hq ops/accounts.md; X handle is @EveryOption_MD, his words 2026-11-19 22:33 CT). Facebook is left out until Page vs profile is confirmed there.
 SOCIAL = [("Instagram", "https://www.instagram.com/everyoptionmd"), ("TikTok", "https://www.tiktok.com/@every.option.md"),
           ("YouTube", "https://www.youtube.com/@everyoptionmd"), ("X", "https://x.com/EveryOption_MD")]
+# The Facebook Page (ai-hq ops/accounts.md: Page made 2026-11-19, facebook.com/everyoptionmd) goes in the home page's
+# Organization sameAs only, which visitors never see (CLAUDE.md "site fixes only Google sees"; ai-hq job
+# platform-web-design-0030). The visible follow links stay SOCIAL; adding Facebook there is a visible change and gated.
+SAME_AS = [u for _, u in SOCIAL] + ["https://www.facebook.com/everyoptionmd"]
 
 
 def e(s):
@@ -198,7 +202,7 @@ def home_schema():
     item 19; visibility addendum item 8). No founder, no parent company. Condition pages point to it by @id."""
     import json
     org = {"@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, "name": "Every Option",
-           "url": ORIGIN + "/", "logo": ORIGIN + "/assets/logo.svg", "sameAs": [u for _, u in SOCIAL]}
+           "url": ORIGIN + "/", "logo": ORIGIN + "/assets/logo.svg", "sameAs": SAME_AS}
     site = {"@context": "https://schema.org", "@type": "WebSite", "@id": ORIGIN + "/#website", "name": "Every Option",
             "url": ORIGIN + "/", "publisher": {"@id": ORG_ID}, "inLanguage": "en-US"}
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>"
