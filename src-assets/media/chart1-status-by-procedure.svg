@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 396" width="900" height="396" role="img" aria-labelledby="c1t c1d" font-family="Helvetica, Arial, sans-serif">
+<title id="c1t">Coverage status by procedure, 12 plans each, checked December 7, 2026</title>
+<desc id="c1d">Stacked bar chart of coverage status for six procedures, 12 insurer plans each. Fibroids (UFE): 7 covered with conditions, 1 decided case by case, 3 public policy not found, 1 not yet checked; Enlarged prostate (PAE): 5 covered with conditions, 1 covered, 1 not covered, 1 decided case by case, 3 public policy not found, 1 not yet checked; Knee arthritis (GAE): 1 covered with conditions, 5 not covered, 1 decided case by case, 3 public policy not found, 2 not yet checked; Hemorrhoids (HAE): 1 covered with conditions, 3 not covered, 1 decided case by case, 6 public policy not found, 1 not yet checked; Pelvic vein embolization: 4 covered with conditions, 1 decided case by case, 6 public policy not found, 1 not yet checked; Iliac vein stenting: 4 covered with conditions, 6 public policy not found, 2 not yet checked.</desc>
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#efefef"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9c9c9c" stroke-width="2"/></pattern></defs>
+<rect width="900" height="396" fill="#ffffff"/>
+<text x="0" y="20" font-size="17" font-weight="700" fill="#191919">Coverage status by procedure</text>
+<text x="0" y="40" font-size="13" fill="#666666">12 insurer plans per procedure. Public written policies, checked December 7, 2026.</text>
+<rect x="0" y="52" width="12" height="12" rx="2" fill="#257de0" stroke="none"/>
+<text x="18" y="62" font-size="12" fill="#191919">Covered with conditions</text>
+<rect x="196.4" y="52" width="12" height="12" rx="2" fill="#00b894" stroke="none"/>
+<text x="214.4" y="62" font-size="12" fill="#191919">Covered</text>
+<rect x="284.0" y="52" width="12" height="12" rx="2" fill="#f47230" stroke="none"/>
+<text x="302.0" y="62" font-size="12" fill="#191919">Not covered</text>
+<rect x="0" y="70" width="12" height="12" rx="2" fill="#6a4ce2" stroke="none"/>
+<text x="18" y="80" font-size="12" fill="#191919">Decided case by case</text>
+<rect x="176.0" y="70" width="12" height="12" rx="2" fill="#c2c2c2" stroke="#9c9c9c"/>
+<text x="194.0" y="80" font-size="12" fill="#191919">Public policy not found</text>
+<rect x="372.4" y="70" width="12" height="12" rx="2" fill="url(#hatch)" stroke="#9c9c9c"/>
+<text x="390.4" y="80" font-size="12" fill="#191919">Not yet checked</text>
+<text x="188" y="125.0" font-size="13" text-anchor="end" fill="#191919">Fibroids (UFE)</text>
+<rect x="201.0" y="106" width="388.8" height="28" rx="4" fill="#257de0"><title>Fibroids (UFE): Covered with conditions, 7 of 12</title></rect>
+<text x="395.4" y="125.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="591.8" y="106" width="53.8" height="28" rx="4" fill="#6a4ce2"><title>Fibroids (UFE): Decided case by case, 1 of 12</title></rect>
+<text x="618.8" y="125.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="647.7" y="106" width="165.5" height="28" rx="4" fill="#c2c2c2"><title>Fibroids (UFE): Public policy not found, 3 of 12</title></rect>
+<text x="730.4" y="125.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">3</text>
+<rect x="815.2" y="106" width="53.8" height="28" rx="4" fill="url(#hatch)"><title>Fibroids (UFE): Not yet checked, 1 of 12</title></rect>
+<text x="842.1" y="125.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">1</text>
+<text x="188" y="169.0" font-size="13" text-anchor="end" fill="#191919">Enlarged prostate (PAE)</text>
+<rect x="201.0" y="150" width="277.2" height="28" rx="4" fill="#257de0"><title>Enlarged prostate (PAE): Covered with conditions, 5 of 12</title></rect>
+<text x="339.6" y="169.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="480.2" y="150" width="53.8" height="28" rx="4" fill="#00b894"><title>Enlarged prostate (PAE): Covered, 1 of 12</title></rect>
+<text x="507.1" y="169.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0b0b0b">1</text>
+<rect x="536.0" y="150" width="53.8" height="28" rx="4" fill="#f47230"><title>Enlarged prostate (PAE): Not covered, 1 of 12</title></rect>
+<text x="562.9" y="169.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0b0b0b">1</text>
+<rect x="591.8" y="150" width="53.8" height="28" rx="4" fill="#6a4ce2"><title>Enlarged prostate (PAE): Decided case by case, 1 of 12</title></rect>
+<text x="618.8" y="169.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="647.7" y="150" width="165.5" height="28" rx="4" fill="#c2c2c2"><title>Enlarged prostate (PAE): Public policy not found, 3 of 12</title></rect>
+<text x="730.4" y="169.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">3</text>
+<rect x="815.2" y="150" width="53.8" height="28" rx="4" fill="url(#hatch)"><title>Enlarged prostate (PAE): Not yet checked, 1 of 12</title></rect>
+<text x="842.1" y="169.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">1</text>
+<text x="188" y="213.0" font-size="13" text-anchor="end" fill="#191919">Knee arthritis (GAE)</text>
+<rect x="201.0" y="194" width="53.8" height="28" rx="4" fill="#257de0"><title>Knee arthritis (GAE): Covered with conditions, 1 of 12</title></rect>
+<text x="227.9" y="213.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="256.8" y="194" width="277.2" height="28" rx="4" fill="#f47230"><title>Knee arthritis (GAE): Not covered, 5 of 12</title></rect>
+<text x="395.4" y="213.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0b0b0b">5</text>
+<rect x="536.0" y="194" width="53.8" height="28" rx="4" fill="#6a4ce2"><title>Knee arthritis (GAE): Decided case by case, 1 of 12</title></rect>
+<text x="562.9" y="213.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="591.8" y="194" width="165.5" height="28" rx="4" fill="#c2c2c2"><title>Knee arthritis (GAE): Public policy not found, 3 of 12</title></rect>
+<text x="674.6" y="213.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">3</text>
+<rect x="759.3" y="194" width="109.7" height="28" rx="4" fill="url(#hatch)"><title>Knee arthritis (GAE): Not yet checked, 2 of 12</title></rect>
+<text x="814.2" y="213.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">2</text>
+<text x="188" y="257.0" font-size="13" text-anchor="end" fill="#191919">Hemorrhoids (HAE)</text>
+<rect x="201.0" y="238" width="53.8" height="28" rx="4" fill="#257de0"><title>Hemorrhoids (HAE): Covered with conditions, 1 of 12</title></rect>
+<text x="227.9" y="257.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="256.8" y="238" width="165.5" height="28" rx="4" fill="#f47230"><title>Hemorrhoids (HAE): Not covered, 3 of 12</title></rect>
+<text x="339.6" y="257.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0b0b0b">3</text>
+<rect x="424.3" y="238" width="53.8" height="28" rx="4" fill="#6a4ce2"><title>Hemorrhoids (HAE): Decided case by case, 1 of 12</title></rect>
+<text x="451.3" y="257.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="480.2" y="238" width="333.0" height="28" rx="4" fill="#c2c2c2"><title>Hemorrhoids (HAE): Public policy not found, 6 of 12</title></rect>
+<text x="646.7" y="257.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">6</text>
+<rect x="815.2" y="238" width="53.8" height="28" rx="4" fill="url(#hatch)"><title>Hemorrhoids (HAE): Not yet checked, 1 of 12</title></rect>
+<text x="842.1" y="257.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">1</text>
+<text x="188" y="301.0" font-size="13" text-anchor="end" fill="#191919">Pelvic vein embolization</text>
+<rect x="201.0" y="282" width="221.3" height="28" rx="4" fill="#257de0"><title>Pelvic vein embolization: Covered with conditions, 4 of 12</title></rect>
+<text x="311.7" y="301.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="424.3" y="282" width="53.8" height="28" rx="4" fill="#6a4ce2"><title>Pelvic vein embolization: Decided case by case, 1 of 12</title></rect>
+<text x="451.3" y="301.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="480.2" y="282" width="333.0" height="28" rx="4" fill="#c2c2c2"><title>Pelvic vein embolization: Public policy not found, 6 of 12</title></rect>
+<text x="646.7" y="301.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">6</text>
+<rect x="815.2" y="282" width="53.8" height="28" rx="4" fill="url(#hatch)"><title>Pelvic vein embolization: Not yet checked, 1 of 12</title></rect>
+<text x="842.1" y="301.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">1</text>
+<text x="188" y="345.0" font-size="13" text-anchor="end" fill="#191919">Iliac vein stenting</text>
+<rect x="201.0" y="326" width="221.3" height="28" rx="4" fill="#257de0"><title>Iliac vein stenting: Covered with conditions, 4 of 12</title></rect>
+<text x="311.7" y="345.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="424.3" y="326" width="333.0" height="28" rx="4" fill="#c2c2c2"><title>Iliac vein stenting: Public policy not found, 6 of 12</title></rect>
+<text x="590.8" y="345.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">6</text>
+<rect x="759.3" y="326" width="109.7" height="28" rx="4" fill="url(#hatch)"><title>Iliac vein stenting: Not yet checked, 2 of 12</title></rect>
+<text x="814.2" y="345.0" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">2</text>
+<text x="200.0" y="376" font-size="11" text-anchor="middle" fill="#666666">0</text>
+<text x="367.5" y="376" font-size="11" text-anchor="middle" fill="#666666">3</text>
+<text x="535.0" y="376" font-size="11" text-anchor="middle" fill="#666666">6</text>
+<text x="702.5" y="376" font-size="11" text-anchor="middle" fill="#666666">9</text>
+<text x="870.0" y="376" font-size="11" text-anchor="middle" fill="#666666">12</text>
+<text x="535.0" y="392" font-size="11" text-anchor="middle" fill="#666666">Number of plans (of 12)</text>
+</svg>
