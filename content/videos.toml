@@ -17,7 +17,7 @@
 # while our TikTok posts go out from a personal account (since 2026-11-24): the site links the brand account.
 [channels]
 youtube = true
-tiktok = false
+tiktok = true
 instagram = true
 x = true
 
