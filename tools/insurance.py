@@ -8,6 +8,7 @@ import registry
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA, COPY = ROOT / "content/insurance/coverage-2026-11.toml", ROOT / "content/insurance/pages.toml"
+SUMMARY = ROOT / "content/insurance/summary-2026-12.html"   # the December 2026 coverage summary block on the hub (ai-hq job platform-marketing-0074)
 ROBOTS = ''   # indexed since launch, 2026-11-18 (merge 13:20 CT; launch plan item 9, his yes 09:00 CT); was noindex before launch
 CSS = ["/assets/insurance.css"]
 JS = ["/assets/insurance.js", "/assets/deep-nav.js"]   # deep-nav pins the hub's contents list; it does nothing on pages without one   # opens the card details at 768 px and up; with no script the details still open on tap
@@ -253,6 +254,9 @@ def hub_body(data, copy):
             f'<h2 id="changes">Recent changes</h2><ul>{changes}</ul>'
             f'<details class="ins-all ins-dataset"><summary><h2 id="dataset">Every insurer, every procedure</h2></summary>{legend(kinds, copy)}<div class="ins-hub">{"".join(rows)}</div></details>'
             f'<h2 id="ask">Questions to ask your plan</h2><ul>{asks}</ul>'
+            # The dated summary (his "Yes", chat 2026-12-07 22:40 CT, ai-hq ops/approvals/done/2026-12-07-insurance-coverage-summary.md):
+            # the approved words as built by ai-hq projects/platform/aeo/insurance-summary-2026-12/build.py --final; never edited here.
+            + SUMMARY.read_text(encoding="utf-8") +
             # no next-check date: nothing scheduled keeps it (his "A3 remove it", HQ chat 2026-11-16 14:30 CT)
             f'<h2 id="method">How we checked</h2>{method}{reviewed(copy, copy["hub"])}')
 

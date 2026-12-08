@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="900" height="550" role="img" aria-labelledby="c2t c2d" font-family="Helvetica, Arial, sans-serif">
+<title id="c2t">Insurer policy changes, January 2025 to December 2026</title>
+<desc id="c2d">Timeline of insurer policy changes, January 2025 to December 2026. Cigna (EviCore), 2025-01-24: Knee and hemorrhoid: not medically necessary (also the June 2025 version); UnitedHealthcare, 2025-03-01: Pelvic vein policy retired; Anthem (Carelon), 2025-05-08: Anthem&#x27;s own knee policy drops &#x27;investigational&#x27;; points to the plan&#x27;s guideline (Carelon); HCSC, 2026-01-01: Prostate and hemorrhoid: &#x27;experimental&#x27; removed; now &#x27;not addressed&#x27;; Cigna (EviCore), 2026-04-01: Knee and hemorrhoid: covered with conditions; Kaiser (Washington), 2026-04-01: Knee embolization criteria take effect (the Nov 9, 2026 copy is unclear); Anthem (Carelon), 2026-11-15: New Carelon version; UnitedHealthcare, 2026-12-01: Knee and hemorrhoid: unproven.</desc>
+<rect width="900" height="550" fill="#ffffff"/>
+<text x="0" y="20" font-size="17" font-weight="700" fill="#191919">Recent policy changes</text>
+<text x="0" y="40" font-size="13" fill="#666666">Effective or review dates printed in each policy, bulletin or notice. Knee = GAE, hemorrhoid = HAE.</text>
+<text x="0" y="66" font-size="13" fill="#257de0">▲</text><text x="16" y="66" font-size="12" fill="#191919">Now covered with conditions</text>
+<text x="220.2" y="66" font-size="13" fill="#f47230">▼</text><text x="236.2" y="66" font-size="12" fill="#191919">Now not covered or unproven</text>
+<text x="440.4" y="66" font-size="13" fill="#666666">◆</text><text x="456.4" y="66" font-size="12" fill="#191919">Other change</text>
+<line x1="170.0" y1="92" x2="170.0" y2="506" stroke="#e7e7e7" stroke-width="1"/>
+<text x="170.0" y="522" font-size="11" text-anchor="middle" fill="#666666">Jan 2025</text>
+<line x1="345.0" y1="92" x2="345.0" y2="506" stroke="#e7e7e7" stroke-width="1"/>
+<text x="345.0" y="522" font-size="11" text-anchor="middle" fill="#666666">Jul 2025</text>
+<line x1="520.0" y1="92" x2="520.0" y2="506" stroke="#e7e7e7" stroke-width="1"/>
+<text x="520.0" y="522" font-size="11" text-anchor="middle" fill="#666666">Jan 2026</text>
+<line x1="695.0" y1="92" x2="695.0" y2="506" stroke="#e7e7e7" stroke-width="1"/>
+<text x="695.0" y="522" font-size="11" text-anchor="middle" fill="#666666">Jul 2026</text>
+<line x1="840.8" y1="92" x2="840.8" y2="506" stroke="#e7e7e7" stroke-width="1"/>
+<text x="840.8" y="522" font-size="11" text-anchor="middle" fill="#666666">Dec 2026</text>
+<text x="156" y="117" font-size="13" text-anchor="end" fill="#191919">Cigna (EviCore)</text>
+<line x1="170" y1="112" x2="870" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="191.6" cy="112" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Cigna (EviCore), 2025-01-24: Knee and hemorrhoid: not medically necessary (also the June 2025 version)</title></circle>
+<text x="191.6" y="116" font-size="8" text-anchor="middle" fill="#ffffff">▼</text>
+<text x="201.6" y="100" font-size="11" font-weight="700" text-anchor="start" fill="#191919">Jan 24, 2025</text>
+<text x="201.6" y="131" font-size="11" text-anchor="start" fill="#191919">Knee and hemorrhoid: not medically</text>
+<text x="201.6" y="144" font-size="11" text-anchor="start" fill="#191919">necessary (also the June 2025</text>
+<text x="201.6" y="157" font-size="11" text-anchor="start" fill="#191919">version)</text>
+<circle cx="607.5" cy="112" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Cigna (EviCore), 2026-04-01: Knee and hemorrhoid: covered with conditions</title></circle>
+<text x="607.5" y="116" font-size="8" text-anchor="middle" fill="#ffffff">▲</text>
+<text x="597.5" y="100" font-size="11" font-weight="700" text-anchor="end" fill="#191919">Apr 1, 2026</text>
+<text x="597.5" y="131" font-size="11" text-anchor="end" fill="#191919">Knee and hemorrhoid: covered with</text>
+<text x="597.5" y="144" font-size="11" text-anchor="end" fill="#191919">conditions</text>
+<text x="156" y="201" font-size="13" text-anchor="end" fill="#191919">UnitedHealthcare</text>
+<line x1="170" y1="196" x2="870" y2="196" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="228.3" cy="196" r="7" fill="#666666" stroke="#ffffff" stroke-width="2"><title>UnitedHealthcare, 2025-03-01: Pelvic vein policy retired</title></circle>
+<text x="228.3" y="200" font-size="8" text-anchor="middle" fill="#ffffff">◆</text>
+<text x="238.3" y="184" font-size="11" font-weight="700" text-anchor="start" fill="#191919">Mar 1, 2025</text>
+<text x="238.3" y="215" font-size="11" text-anchor="start" fill="#191919">Pelvic vein policy retired</text>
+<circle cx="840.8" cy="196" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>UnitedHealthcare, 2026-12-01: Knee and hemorrhoid: unproven</title></circle>
+<text x="840.8" y="200" font-size="8" text-anchor="middle" fill="#ffffff">▼</text>
+<text x="830.8" y="184" font-size="11" font-weight="700" text-anchor="end" fill="#191919">Dec 1, 2026</text>
+<text x="830.8" y="215" font-size="11" text-anchor="end" fill="#191919">Knee and hemorrhoid: unproven</text>
+<text x="156" y="285" font-size="13" text-anchor="end" fill="#191919">Anthem (Carelon)</text>
+<line x1="170" y1="280" x2="870" y2="280" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="293.3" cy="280" r="7" fill="#666666" stroke="#ffffff" stroke-width="2"><title>Anthem (Carelon), 2025-05-08: Anthem&#x27;s own knee policy drops &#x27;investigational&#x27;; points to the plan&#x27;s guideline (Carelon)</title></circle>
+<text x="293.3" y="284" font-size="8" text-anchor="middle" fill="#ffffff">◆</text>
+<text x="303.3" y="268" font-size="11" font-weight="700" text-anchor="start" fill="#191919">May 8, 2025</text>
+<text x="303.3" y="299" font-size="11" text-anchor="start" fill="#191919">Anthem&#x27;s own knee policy drops</text>
+<text x="303.3" y="312" font-size="11" text-anchor="start" fill="#191919">&#x27;investigational&#x27;; points to the</text>
+<text x="303.3" y="325" font-size="11" text-anchor="start" fill="#191919">plan&#x27;s guideline (Carelon)</text>
+<circle cx="824.8" cy="280" r="7" fill="#666666" stroke="#ffffff" stroke-width="2"><title>Anthem (Carelon), 2026-11-15: New Carelon version</title></circle>
+<text x="824.8" y="284" font-size="8" text-anchor="middle" fill="#ffffff">◆</text>
+<text x="814.8" y="268" font-size="11" font-weight="700" text-anchor="end" fill="#191919">Nov 15, 2026</text>
+<text x="814.8" y="299" font-size="11" text-anchor="end" fill="#191919">New Carelon version</text>
+<text x="156" y="369" font-size="13" text-anchor="end" fill="#191919">HCSC</text>
+<line x1="170" y1="364" x2="870" y2="364" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="520.0" cy="364" r="7" fill="#666666" stroke="#ffffff" stroke-width="2"><title>HCSC, 2026-01-01: Prostate and hemorrhoid: &#x27;experimental&#x27; removed; now &#x27;not addressed&#x27;</title></circle>
+<text x="520.0" y="368" font-size="8" text-anchor="middle" fill="#ffffff">◆</text>
+<text x="530.0" y="352" font-size="11" font-weight="700" text-anchor="start" fill="#191919">Jan 1, 2026</text>
+<text x="530.0" y="383" font-size="11" text-anchor="start" fill="#191919">Prostate and hemorrhoid:</text>
+<text x="530.0" y="396" font-size="11" text-anchor="start" fill="#191919">&#x27;experimental&#x27; removed; now &#x27;not</text>
+<text x="530.0" y="409" font-size="11" text-anchor="start" fill="#191919">addressed&#x27;</text>
+<text x="156" y="453" font-size="13" text-anchor="end" fill="#191919">Kaiser (Washington)</text>
+<line x1="170" y1="448" x2="870" y2="448" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="607.5" cy="448" r="7" fill="#666666" stroke="#ffffff" stroke-width="2"><title>Kaiser (Washington), 2026-04-01: Knee embolization criteria take effect (the Nov 9, 2026 copy is unclear)</title></circle>
+<text x="607.5" y="452" font-size="8" text-anchor="middle" fill="#ffffff">◆</text>
+<text x="597.5" y="436" font-size="11" font-weight="700" text-anchor="end" fill="#191919">Apr 1, 2026</text>
+<text x="597.5" y="467" font-size="11" text-anchor="end" fill="#191919">Knee embolization criteria take</text>
+<text x="597.5" y="480" font-size="11" text-anchor="end" fill="#191919">effect (the Nov 9, 2026 copy is</text>
+<text x="597.5" y="493" font-size="11" text-anchor="end" fill="#191919">unclear)</text>
+</svg>
