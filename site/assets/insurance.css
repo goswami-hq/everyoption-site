@@ -144,3 +144,17 @@ p.ins-meta { margin-top: 12px; }
 .ins-group { font: 400 1.5rem/1.25 var(--serif); margin: 28px 0 0; }
 .ins-group:first-of-type { margin-top: 12px; }
 .ins-card .ins-for { margin: -4px 0 8px; font-size: .875rem; font-weight: 600; color: var(--muted, inherit); }
+
+/* The dated coverage summary on the hub (ai-hq job platform-marketing-0074, his yes 2026-12-07): a ruled-off section; the
+   table and the two charts scroll sideways on a phone instead of shrinking past reading size. */
+.ins-summary { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ins-summary h3 { margin-top: 28px; }
+@media (min-width: 901px) {
+  .ins-sum-table th, .ins-sum-table td { font-size: .9375rem; }
+  table.ins-sum-table td, table.ins-sum-table thead th:not(:first-child) { text-align: right; }
+}
+@media (max-width: 900px) { table.ins-sum-table td { grid-template-columns: minmax(0, 1fr) 2.5em; } table.ins-sum-table td::before { font-size: 1rem; } }
+.ins-fig { margin: 20px 0; }
+.ins-fig-scroll { overflow-x: auto; border-radius: var(--radius); background: #fff; padding: 12px; border: 1px solid var(--line); }
+.ins-fig img { display: block; width: 100%; min-width: 680px; height: auto; }
+.ins-fig figcaption { margin-top: 8px; font-size: .9375rem; color: var(--muted, inherit); }
