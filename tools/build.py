@@ -96,7 +96,7 @@ VIDEOS = videos.load()
 SHOWN_VIDEOS = videos.shown(VIDEOS)
 if SHOWN_VIDEOS:
     NAV.insert(NAV.index(("/about/", "About")), ("/videos/", "Videos"))
-# His brand accounts (ai-hq ops/accounts.md; X handle is @EveryOption_MD, his words 2026-11-19 22:33 CT). Facebook is left out until Page vs profile is confirmed there.
+# His brand accounts (ai-hq ops/accounts.md; X handle is @EveryOption_MD, his words 2026-11-19 22:33 CT). Facebook is left out of these visible follow links only (it is in SAME_AS below).
 SOCIAL = [("Instagram", "https://www.instagram.com/everyoptionmd"), ("TikTok", "https://www.tiktok.com/@every.option.md"),
           ("YouTube", "https://www.youtube.com/@everyoptionmd"), ("X", "https://x.com/EveryOption_MD")]
 # The Facebook Page (ai-hq ops/accounts.md: Page made 2026-11-19, facebook.com/everyoptionmd) goes in the home page's

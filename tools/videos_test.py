@@ -170,7 +170,7 @@ class Built(unittest.TestCase):
         for n in ("YouTube", "TikTok", "Instagram", "X"):
             self.assertIn(f'aria-label="Every Option on {n}"', self.home)
 
-    def test_organization_sameas_unchanged(self):
+    def test_organization_sameas(self):
         same = re.search(r'"sameAs": \[(.*?)\]', self.home).group(1)
         self.assertEqual(same.count("http"), 5)   # the four followed channels plus the Facebook Page (job platform-web-design-0030)
         self.assertIn('"https://www.facebook.com/everyoptionmd"', same)
