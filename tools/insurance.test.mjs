@@ -317,3 +317,19 @@ test("no card says 'No policy does not mean...' (the label's own line under it s
     assert.doesNotMatch(h, /see the insurer cards above/, p);
   }
 });
+
+// The December 2026 coverage summary on the hub (ai-hq job platform-marketing-0074; his "Yes", chat 2026-12-07 22:40 CT).
+// The words are the approved block, built in ai-hq and copied in whole; the page must carry it unchanged, once, with its
+// PDF and both charts, each chart with a text description. No other insurance page carries it.
+test("the hub carries the approved December 2026 summary block, its PDF and both charts", () => {
+  const block = readFileSync(new URL("../content/insurance/summary-2026-12.html", import.meta.url), "utf8");
+  const hub = read("insurance");
+  assert.equal(hub.split(block).length, 2, "the block appears once, byte for byte");
+  assert.ok(hub.indexOf('id="ask"') < hub.indexOf('id="summary-2026-12"') && hub.indexOf('id="summary-2026-12"') < hub.indexOf('id="method"'));
+  assert.doesNotMatch(block, /draft/i);
+  const files = [...block.matchAll(/(?:href|src)="(\/assets\/media\/[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(files.map((f) => path.extname(f)).sort(), [".pdf", ".svg", ".svg"]);
+  for (const f of files) assert.ok(statSync(path.join(SITE, f)).size > 5000, f);
+  assert.equal([...block.matchAll(/<figure[\s\S]*?<img [^>]*alt="[^"]{20,}"[\s\S]*?<figcaption>Text description: [^<]{200,}<\/figcaption><\/figure>/g)].length, 2);
+  for (const p of PAGES.filter((p) => p !== "insurance")) assert.ok(!read(p).includes("summary-2026-12"), p);
+});

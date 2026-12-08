@@ -887,7 +887,7 @@ def copy_src_assets():
         import shutil
         os.makedirs(os.path.join(SITE, "assets", "media"), exist_ok=True)
         for name in sorted(os.listdir(media)):
-            if name.endswith((".mp4", ".png", ".webp", ".jpg")):   # .jpg: video stills (job platform-web-design-0019)   # .webp: the embolization material pictures (job 0020)
+            if name.endswith((".mp4", ".png", ".webp", ".jpg", ".svg", ".pdf")):   # .svg, .pdf: the December 2026 insurance summary's charts and PDF (ai-hq job platform-marketing-0074)   # .jpg: video stills (job platform-web-design-0019)   # .webp: the embolization material pictures (job 0020)
                 shutil.copyfile(os.path.join(media, name), os.path.join(SITE, "assets", "media", name))
 
 
