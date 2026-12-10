@@ -12,21 +12,7 @@ full_summary = ["ivs-medicare", "pve-uhc", "ivs-aetna", "ivs-humana", "ufe-uhc",
 [jump_names]
 hcsc = "HCSC (Blue Cross in 5 states)"
 
-[chips]
-conditions = "Covered with conditions"
-covered = "Covered"
-not_covered = "Not covered"
-no_policy = "Public policy not found"
-case_by_case = "Decided case by case"
-not_checked = "Not yet checked"
-
-[legend]
-conditions = "The insurer's written policy covers it only when the listed conditions are met."
-covered = "The written policy covers it and states no further conditions."
-not_covered = "The written policy calls it not covered, experimental, investigational, or unproven."
-no_policy = "We found no public written policy. That does not mean it is covered, and it does not mean it is not covered."
-case_by_case = "No Medicare document we found names this procedure in its title. Each case gets its own decision."
-not_checked = "We have not read this plan's rules for this procedure."
+# Status chip words, their one-line meanings and date words: content/insurance/labels.toml (the one place).
 
 [[pages]]
 key = "ufe"

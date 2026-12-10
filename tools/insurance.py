@@ -8,6 +8,7 @@ import registry
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA, COPY = ROOT / "content/insurance/coverage-2026-11.toml", ROOT / "content/insurance/pages.toml"
+LABELS = ROOT / "content/insurance/labels.toml"   # the one place for status words (his words, 2026-12-09); read by every page that shows a status
 SUMMARY = ROOT / "content/insurance/summary-2026-12.html"   # the December 2026 coverage summary block on the hub (ai-hq job platform-marketing-0074)
 ROBOTS = ''   # indexed since launch, 2026-11-18 (merge 13:20 CT; launch plan item 9, his yes 09:00 CT); was noindex before launch
 CSS = ["/assets/insurance.css"]
@@ -23,9 +24,34 @@ def e(s):
     return html.escape(s, quote=True)
 
 
+def labels():
+    """content/insurance/labels.toml: {key: {label, meaning, date_word, csv}}, in the hub key's order."""
+    with open(LABELS, "rb") as fh:
+        return tomllib.load(fh)["status"]
+
+
 def load():
     with open(DATA, "rb") as a, open(COPY, "rb") as b:
-        return tomllib.load(a), tomllib.load(b)
+        data, copy = tomllib.load(a), tomllib.load(b)
+    status = labels()
+    copy["chips"] = {k: v["label"] for k, v in status.items()}
+    copy["legend"] = {k: v["meaning"] for k, v in status.items()}
+    copy["date_word"] = {k: v["date_word"] for k, v in status.items()}
+    # card words may name a status as {status:<key>}, so a sentence that uses a label follows labels.toml too
+    fill = lambda t: re.sub(r"\{status:([a-z_]+)\}", lambda m: status[m.group(1)]["label"], t)
+    for cells in data["cells"].values():
+        for c in cells.values():
+            for f in ("text", "after", "short"):
+                if f in c:
+                    c[f] = fill(c[f])
+            if "items" in c:
+                c["items"] = [fill(x) for x in c["items"]]
+    return data, copy
+
+
+def dated(cell, copy):
+    """"Checked <date>" or, for a status that means we have not read the rules, "Looked <date>" (labels.toml date_word)."""
+    return f'{copy["date_word"][cell["chip"]]} {long_date(cell["checked"])}'
 
 
 def long_date(iso):
@@ -38,9 +64,9 @@ def chip(kind, copy):
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[kind]}</svg>{e(copy["chips"][kind])}</span>')
 
 
-def policy_line(cell, data):
+def policy_line(cell, data, copy):
     p = data["policies"][cell["policy"]]
-    bits = [f'Checked {long_date(cell["checked"])}', f'<a href="{e(p["link"])}" rel="noopener">{e(p["name"])}</a>']
+    bits = [dated(cell, copy), f'<a href="{e(p["link"])}" rel="noopener">{e(p["name"])}</a>']
     if p["dated"]:
         bits.append(e(p["dated"]))
     if cell.get("notice"):
@@ -68,7 +94,7 @@ def card(key, proc, data, copy, fold=True, pick="", label=""):
     items = f'<ul>{"".join(f"<li>{e(i)}</li>" for i in c["items"])}</ul>' if c.get("items") else ""
     # `after`: a closing line under the list (Cigna stenting, his yes 2026-11-29, call 2 of the pelvic insurance list)
     items += f'<p>{e(c["after"])}</p>' if c.get("after") else ""
-    meta = f'<p class="ins-meta">{policy_line(c, data)}</p>'
+    meta = f'<p class="ins-meta">{policy_line(c, data, copy)}</p>'
     tag = f' data-pick="{pick}"' if pick else ""   # the picker shows every card that carries its value (two on the pelvic page)
     head = f'<article class="card ins-card" id="{proc}-{key}"{tag}><h3>{e(data["names"][key])}</h3>' + (f'<p class="ins-for">{e(label)}</p>' if label else "")
     if not fold:
@@ -181,16 +207,15 @@ def hub_row(i, proc, label, href, data, copy):
     what = "Policy list" if c["chip"] == "no_policy" and not p["dated"] else "Policy"
     short = f'<span class="ins-meta ins-row-note">{e(c["short"])}</span>' if c.get("short") else ""   # no bare "Covered": its condition sits beside it
     keep = c["chip"] == "not_checked"
-    verb = "Looked" if keep else "Checked"   # "Not yet checked" beside "Checked <date>" read as a contradiction (his yes, 2026-11-08 19:19 CT)
     return (f'<div class="ins-row"><dt><a href="{href}">{proc_label(label)}</a></dt><dd>{chip(c["chip"], copy)}{short}'
             f'<span class="ins-meta ins-row-link"><a href="{e(p["link"])}" rel="noopener" aria-label="{e(data["names"][i])} {what.lower()} for {e(label)}">{what}</a>'
-            f'<span class="ins-row-date{" ins-row-date-keep" if keep else ""}"><span class="ins-sep"> · </span>{verb} {long_date(c["checked"])}</span></span></dd></div>')
+            f'<span class="ins-row-date{" ins-row-date-keep" if keep else ""}"><span class="ins-sep"> · </span>{dated(c, copy)}</span></span></dd></div>')
 
 
 PELVIC = ("pve", "ivs")   # the pelvic page's two procedures (content/insurance/pages.toml), named together on the hub's phone date line
 
 
-def hub_checked(i, procs, data):
+def hub_checked(i, procs, data, copy):
     """The phone line for an insurer's dates (at 768 px and up each row shows its own). One date when all agree; if a later
     refresh makes them differ, each procedure keeps its own date here, so no date is merged away. A "Not yet checked" row keeps
     its date beside its Policy link at every width and is left out here: a lone "Checked <date>" line under "Not yet checked"
@@ -198,15 +223,18 @@ def hub_checked(i, procs, data):
     dates = {k: data["cells"][k][i]["checked"] for k, _ in procs if data["cells"][k][i]["chip"] != "not_checked"}
     if not dates:
         return ""
+    words = {copy["date_word"][data["cells"][k][i]["chip"]] for k in dates}
+    assert len(words) == 1, f"{i}: the hub date line mixes date words {words}; give it one per word"
+    word = words.pop()   # labels.toml date_word ("Checked")
     pel = {dates[k] for k in dates if k in PELVIC}
     rest = {dates[k] for k in dates if k not in PELVIC}
     if len(set(dates.values())) == 1:
-        text = f"Checked {long_date(next(iter(dates.values())))}"
+        text = f"{word} {long_date(next(iter(dates.values())))}"
     elif len(pel) == 1 and len(rest) == 1:
         # his yes 2026-11-29 (call 5, pelvic insurance list): one line, "Checked <date>; pelvic vein entries <date>"
-        text = f"Checked {long_date(next(iter(rest)))}; pelvic vein entries {long_date(next(iter(pel)))}"
+        text = f"{word} {long_date(next(iter(rest)))}; pelvic vein entries {long_date(next(iter(pel)))}"
     else:
-        text = "; ".join(f"{re.sub(r'.*[(]|[)]', '', label)} checked {long_date(dates[k])}" for k, label in procs if k in dates)
+        text = "; ".join(f"{re.sub(r'.*[(]|[)]', '', label)} {word.lower()} {long_date(dates[k])}" for k, label in procs if k in dates)
     return f'<p class="ins-meta ins-hub-checked">{text}</p>'
 
 
@@ -222,7 +250,7 @@ def hub_body(data, copy):
         r += "".join(hub_row(i, p["key"], hub[p["key"] + "_label"], f'#{p["key"]}-{i}', data, copy) for p in own)
         note = f'<p class="ins-meta">{e(data["hub_notes"][i])}</p>' if i in data["hub_notes"] else ""
         procs = [(k, label) for k, label, _ in rowsets] + [(p["key"], hub[p["key"] + "_label"]) for p in own]
-        rows.append(f'<section class="card ins-hub-card"><h3>{e(data["names"][i])}</h3>{note}<dl>{r}</dl>{hub_checked(i, procs, data)}</section>')
+        rows.append(f'<section class="card ins-hub-card"><h3>{e(data["names"][i])}</h3>{note}<dl>{r}</dl>{hub_checked(i, procs, data, copy)}</section>')
     kinds = {data["cells"][k][i]["chip"] for k in data["cells"] for i in data["insurers"]}
     links = "".join(f'<li><a href="/{p["slug"]}/insurance/">{e(p["hub_label"])}: coverage by insurer, with conditions</a></li>' for p in pages)
     notice = f'<a href="{e(data["notice_url"])}" rel="noopener">{e(data["notice_label"])}</a>'
