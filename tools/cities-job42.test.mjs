@@ -137,10 +137,10 @@ test("live: a test account that removes UFE leaves the page within the cache tim
 test("the database down or slow: the static list is served", async () => {
   const down = { data: { overlay: async () => { throw new Error("down"); } } };
   let r = await get("/fibroids/doctors/atlanta-ga/", { backend: down });
-  assert.equal(r.status, 200); assert.equal(cards(r.html).length, 28);   // 27 to 28: Jin Park (Atlanta), second-office cards (ai-hq job platform-directory-0089, his "Yes" 2026-12-08). 26 to 27: Ryan Scott Dolan (Atlanta), access map re-grade listings (ai-hq job platform-directory-0086, his "Yes" 2026-12-08). 25 to 26: Kevin Lie (Atlanta), new-rules listings (ai-hq job platform-directory-0064, his "Approve" 2026-11-24 20:46 CT). Earlier 24 to 25: Michael Ray (Marietta), billing-only IRs batch (ai-hq job platform-directory-0061, his "Yes" 2026-11-24 10:07 CT)
+  assert.equal(r.status, 200); assert.equal(cards(r.html).length, 29);   // 28 to 29: Joe Kevin Khoury (Atlanta), pool listings (ai-hq job platform-directory-0099, his "Yes" 2026-12-09). 27 to 28: Jin Park (Atlanta), second-office cards (ai-hq job platform-directory-0089, his "Yes" 2026-12-08). 26 to 27: Ryan Scott Dolan (Atlanta), access map re-grade listings (ai-hq job platform-directory-0086, his "Yes" 2026-12-08). 25 to 26: Kevin Lie (Atlanta), new-rules listings (ai-hq job platform-directory-0064, his "Approve" 2026-11-24 20:46 CT). Earlier 24 to 25: Michael Ray (Marietta), billing-only IRs batch (ai-hq job platform-directory-0061, his "Yes" 2026-11-24 10:07 CT)
   const slow = { data: { overlay: () => new Promise((ok) => setTimeout(() => ok([]), 300)) } };
   r = await get("/fibroids/doctors/atlanta-ga/", { backend: slow, listingsTimeoutMs: 50 });
-  assert.equal(r.status, 200); assert.equal(cards(r.html).length, 28);
+  assert.equal(r.status, 200); assert.equal(cards(r.html).length, 29);
 });
 
 test("addresses: unknown slug and a metro under the bar 404; no trailing slash 301; hub 200", async () => {
