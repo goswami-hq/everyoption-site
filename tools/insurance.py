@@ -46,7 +46,15 @@ def load():
                     c[f] = fill(c[f])
             if "items" in c:
                 c["items"] = [fill(x) for x in c["items"]]
-    return data, copy
+    def deep(o):   # page copy may name a status the same way (the hub's "How we checked" text)
+        if isinstance(o, str):
+            return fill(o)
+        if isinstance(o, list):
+            return [deep(x) for x in o]
+        if isinstance(o, dict):
+            return {k: deep(v) for k, v in o.items()}
+        return o
+    return data, deep(copy)
 
 
 def dated(cell, copy):

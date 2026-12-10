@@ -85,9 +85,13 @@ test("city notes: no status typed by hand; a row with a status shows the current
 
 test("card words never type a multi-word status label by hand; they write {status:<key>}", () => {
   const toml = readFileSync(new URL("../content/insurance/coverage-2026-11.toml", import.meta.url), "utf8");
+  const pages = readFileSync(new URL("../content/insurance/pages.toml", import.meta.url), "utf8");
   for (const lab of LABELS.filter((l) => l.includes(" ") && l !== L.not_covered.label)) {
     for (const line of toml.split("\n").filter((l) => /^(text|after|short|items) = /.test(l))) assert.ok(!line.includes(lab), `write {status:...} for "${lab}" in: ${line.slice(0, 80)}`);
+    for (const line of pages.split("\n").filter((l) => !l.trim().startsWith("#"))) assert.ok(!line.includes(lab), `pages.toml: write {status:...} for "${lab}" in: ${line.trim().slice(0, 80)}`);
   }
+  for (const m of pages.matchAll(/\{status:([a-z_]+)\}/g)) assert.ok(L[m[1]], m[1]);
   for (const m of toml.matchAll(/\{status:([a-z_]+)\}/g)) assert.ok(L[m[1]], m[1]);
   for (const p of COVERAGE.concat("insurance")) assert.doesNotMatch(read(p), /\{status:/, p);
+  assert.ok(read("insurance").includes(`some say &quot;${L.not_checked.label}.&quot;`) || read("insurance").includes(`some say "${L.not_checked.label}."`), "hub method line names the label");
 });
