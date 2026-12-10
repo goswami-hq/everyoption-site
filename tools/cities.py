@@ -9,7 +9,7 @@ live account overlay over the same lists, so a doctor who removes a procedure le
 Writes lib/cities-data.mjs (the page shell, the metros that have pages with their centers, and the copy the pages
 reuse). Nothing here holds a ZIP a patient typed.
 """
-import json, math, os
+import json, math, os, tomllib
 import registry
 
 PAGE = registry.page_of()   # the condition page each procedure's city pages hang under (content/conditions.json)
@@ -133,7 +133,25 @@ def city_notes(root):
         return {}
     with open(path, encoding="utf-8") as fh:
         raw = json.load(fh)
-    return {k: {s: n for s, n in v.items() if not s.startswith("_")} for k, v in raw.items() if not k.startswith("_")}
+    status = status_labels(root)
+
+    def words(o):
+        # a row with "status" shows "<label>: <says>", the label from content/insurance/labels.toml (the one place, his words 2026-12-09)
+        if isinstance(o, list):
+            return [words(x) for x in o]
+        if not isinstance(o, dict):
+            return o
+        o = {k: words(v) for k, v in o.items()}
+        if "status" in o:
+            o["says"] = f'{status[o.pop("status")]["label"]}: {o["says"]}'
+        return o
+    return {k: {s: words(n) for s, n in v.items() if not s.startswith("_")} for k, v in raw.items() if not k.startswith("_")}
+
+
+def status_labels(root):
+    """content/insurance/labels.toml: the insurance status words every page reads."""
+    with open(os.path.join(root, "content", "insurance", "labels.toml"), "rb") as fh:
+        return tomllib.load(fh)["status"]
 
 
 def write_module(root, cfg, pages, shell, blurbs, as_of, site):

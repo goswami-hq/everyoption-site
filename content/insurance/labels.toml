@@ -1,0 +1,52 @@
+# The one place for the insurance status words (his words, ai-hq HQ chat 2026-12-09: "let's have one location where this
+# type of labeling and words etc lives so if something changes in one spot, it's changed everywhere it is seen").
+#
+# Every page that shows a coverage status reads its words from here, never from its own copy:
+#   - insurer cards on the five coverage pages and the hub grid (tools/insurance.py): label, meaning, date_word
+#   - city pages' insurer notes (content/city-notes.json rows with "status"; tools/cities.py puts "<label>: " in front)
+#   - the December 2026 summary table and chart (built in ai-hq projects/platform/aeo/insurance-summary-2026-12/build.py,
+#     which reads this file; tools/insurance.test.mjs fails if the built block or chart shows a label not in this file)
+# Change a word here, run python3 tools/build.py, and every page follows. Wording seen by visitors goes through his post gate.
+#
+# label     : the chip text
+# meaning   : the one line that explains the chip (inside each card, and in the hub's key)
+# date_word : the word before the date on a card or hub row. A status that means we have not read the plan's rules
+#             never says "Checked" (his yes 2026-11-08 19:19 CT: "Not yet checked" beside "Checked <date>" is a contradiction).
+# csv       : the status name in the ai-hq payer table CSV, so the summary builder can map its counts to these labels.
+# Order here is the order of the hub's key.
+
+[status.conditions]
+label = "Covered with conditions"
+meaning = "The insurer's written policy covers it only when the listed conditions are met."
+date_word = "Checked"
+csv = "covered with criteria"
+
+[status.covered]
+label = "Covered"
+meaning = "The written policy covers it and states no further conditions."
+date_word = "Checked"
+csv = "covered"
+
+[status.not_covered]
+label = "Not covered"
+meaning = "The written policy calls it not covered, experimental, investigational, or unproven."
+date_word = "Checked"
+csv = "not covered or investigational"
+
+[status.no_policy]
+label = "Public policy not found"
+meaning = "We found no public written policy. That does not mean it is covered, and it does not mean it is not covered."
+date_word = "Checked"
+csv = "no policy found"
+
+[status.case_by_case]
+label = "Decided case by case"
+meaning = "No Medicare document we found names this procedure in its title. Each case gets its own decision."
+date_word = "Checked"
+csv = "no specific policy, case by case"
+
+[status.not_checked]
+label = "Not yet checked"
+meaning = "We have not read this plan's rules for this procedure."
+date_word = "Looked"
+csv = "could not read"
