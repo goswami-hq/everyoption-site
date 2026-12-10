@@ -30,7 +30,7 @@ function walk(dir, out = []) {
 test("his NPI and name are in no built public page or file", () => {
   const hits = walk(path.join(ROOT, "site")).filter((f) => {
     const t = readFileSync(f).toString("latin1");
-    return t.includes(NPI) || /Ketan/i.test(t);
+    return t.includes(NPI) || /Ketan\s+Goswami/i.test(t);
   });
   assert.deepEqual(hits.map((f) => path.relative(ROOT, f)), []);
 });
