@@ -314,7 +314,14 @@ scrolled to the top, in light and dark.
   2026-11-08, L564: "use the label that's more honest"); rows not checked read "Looked <date>" (L582); no Medicaid (his
   words 2026-11-08, L561: "Just take out Medicaid altogether"); the table records his reading with policy name, link and
   date, never the payer's own wording. No Medicaid: node `insurance.test.mjs` ("no Medicaid data"; pelvic vein data only on its page and the hub); the
-  Medicare and "Looked <date>" wording are not checked.
+  Medicare wording is not checked.
+- **Status words live in one place** (his words, ai-hq HQ chat 2026-12-09: "let's have one location where this type of
+  labeling and words etc lives so if something changes in one spot, it's changed everywhere it is seen"):
+  `content/insurance/labels.toml` holds each status's chip label, its one-line meaning and its date word ("Checked", or
+  "Looked" for "Not yet checked"). Insurer cards, the hub grid and key, the city pages' insurer notes (`"status"` in
+  `content/city-notes.json`) and the ai-hq December summary builder all read it; card words write `{status:<key>}`
+  instead of typing a label. Never type a status label anywhere else. Node `labels.test.mjs` fails on any page that
+  drifts, including the frozen December summary block and chart until they are rebuilt.
 - **Where the links go** (L583): simple page (lead option), every-option page (under the lead heading and at the
   option's end, contents list), city pages (after the answer and in "Is <ABBR> right for me?"), finder results (above
   the list), profiles (under plans), home (under the condition list, to the hub), footer ("Insurance coverage") and the

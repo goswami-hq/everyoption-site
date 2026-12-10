@@ -10,31 +10,36 @@
           "name": "Anthem (Georgia's Blue Cross plan)",
           "policy": "Georgia Local Prior Authorization List, updated October 1, 2026; Carelon guideline CAR15-1126.1",
           "link": "https://www.anthem.com/content/dam/digital/docs/provider/commercial/guides/GA_Local_PA_List.pdf",
-          "says": "Covered with conditions: heavy bleeding, or pelvic pain, pressure or passing urine often, when not caused by infection. Approval needed; Carelon reviews it. Applies to fully insured plans and to employer plans that bought this program."
+          "status": "conditions",
+          "says": "heavy bleeding, or pelvic pain, pressure or passing urine often, when not caused by infection. Approval needed; Carelon reviews it. Applies to fully insured plans and to employer plans that bought this program."
         },
         {
           "name": "UnitedHealthcare",
           "policy": "Abnormal Uterine Bleeding and Uterine Fibroids (2026T0442WW), in effect November 1, 2026",
           "link": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/abnormal-uterine-bleeding-uterine-fibroids.pdf",
-          "says": "Covered with conditions: fibroids that cause symptoms; the detailed rules are not public. Not covered when the purpose is to preserve the ability to have children."
+          "status": "conditions",
+          "says": "fibroids that cause symptoms; the detailed rules are not public. Not covered when the purpose is to preserve the ability to have children."
         },
         {
           "name": "Aetna",
           "policy": "Clinical Policy Bulletin 0304, last reviewed April 17, 2026",
           "link": "https://www.aetna.com/cpb/medical/data/300_399/0304.html",
-          "says": "Covered with conditions: as an alternative to surgery to remove the uterus or the fibroids, when heavy periods, pain or pressure from the fibroids, urinary symptoms from pressure on the bladder, or pain with sex persist."
+          "status": "conditions",
+          "says": "as an alternative to surgery to remove the uterus or the fibroids, when heavy periods, pain or pressure from the fibroids, urinary symptoms from pressure on the bladder, or pain with sex persist."
         },
         {
           "name": "Cigna",
           "policy": "EviCore Peripheral Vascular Intervention Guidelines V2.0.2026, in effect November 5, 2026",
           "link": "https://www.evicore.com/sites/default/files/clinical-guidelines/2026-07/Cigna_PVI%20Guidelines_V2.0.2026_Eff11.05.2026_Pub07.20.2026.pdf",
-          "says": "Covered with conditions: fibroids seen on an earlier ultrasound or MRI, plus one of: abnormal bleeding (with a normal recent biopsy of the uterine lining), period pain that limits daily life despite pain medicines, pain with sex for over 6 months with no other cause, or urinary symptoms from the fibroids. Applies where EviCore manages the service."
+          "status": "conditions",
+          "says": "fibroids seen on an earlier ultrasound or MRI, plus one of: abnormal bleeding (with a normal recent biopsy of the uterine lining), period pain that limits daily life despite pain medicines, pain with sex for over 6 months with no other cause, or urinary symptoms from the fibroids. Applies where EviCore manages the service."
         },
         {
           "name": "Humana Medicare Advantage",
           "policy": "Uterine Fibroid Surgical Treatments (HUM-1231-005), in effect April 1, 2026",
           "link": "https://mcp.humana.com/tad/tad_new/Search.aspx?searchtype=beginswith&docbegin=U&policyType=medical",
-          "says": "Covered with conditions: fibroids confirmed, you want to keep your uterus, and symptoms for 3 months or more despite medical treatment where that is appropriate."
+          "status": "conditions",
+          "says": "fibroids confirmed, you want to keep your uterus, and symptoms for 3 months or more despite medical treatment where that is appropriate."
         },
         {
           "name": "Medicare (Original)",

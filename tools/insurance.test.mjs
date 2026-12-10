@@ -4,12 +4,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { statusLabels } from "./labels.lib.mjs";
 
 const SITE = new URL("../site/", import.meta.url).pathname;
 const PAGES = ["fibroids/insurance", "enlarged-prostate/insurance", "knee-arthritis/insurance", "hemorrhoids/insurance", "chronic-pelvic-pain/insurance", "insurance"];   // hemorrhoids: fix F, 2026-11-15; pelvic: job 0024, 2026-11-25
 const read = (p) => readFileSync(path.join(SITE, p, "index.html"), "utf8");
 const PLAN = "Your plan may differ. Plans run directly by your employer (self-funded plans) and Medicare Advantage plans can set their own rules. Check with your plan.";
-const CHIPS = ["Covered with conditions", "Covered", "Not covered", "Public policy not found", "Decided case by case", "Not yet checked"];
+const DATED = new RegExp(`(?:${[...new Set(Object.values(statusLabels()).map((v) => v.date_word))].join("|")}) [A-Z][a-z]+ \\d{1,2}, 2026`);   // each status's date word, labels.toml
+const CHIPS = Object.values(statusLabels()).map((v) => v.label);   // content/insurance/labels.toml, the one place
 
 function htmlFiles(dir, out = []) {
   for (const n of readdirSync(dir)) {
@@ -65,7 +67,7 @@ test("every procedure page has 12 cards in the fixed order, each with a chip, a 
     for (const c of t.split('<article class="card ins-card"').slice(1)) {
       const card = c.split("</article>")[0];
       assert.match(card, /class="ins-chip ins-[a-z_]+"><svg/, "chip with a shape");
-      assert.match(card, /Checked [A-Z][a-z]+ \d{1,2}, 2026/, "date checked");
+      assert.match(card, DATED, "date checked");
       assert.match(card, /<p class="ins-meta">.*<a href="https:/, "policy link");
       const label = card.match(/<\/svg>([^<]+)<\/span>/)[1];
       assert.ok(CHIPS.includes(label), label);
@@ -151,7 +153,7 @@ test("card details are native, closed in the HTML, with chip and first line in t
       const card = c.split("</article>")[0];
       assert.match(card, /<details class="ins-more"><summary><span class="ins-chip [^"]+"><svg/, "chip in the summary");
       assert.match(card, /<span class="ins-lead">[^<]+<\/span><\/summary>/, "one line in the summary");
-      assert.match(card.split("</summary>")[1], /Checked [A-Z][a-z]+ \d{1,2}, 2026/, "date in the details");
+      assert.match(card.split("</summary>")[1], DATED, "date in the details");
     }
     assert.doesNotMatch(t, /<details class="ins-more" open/, p);
     assert.match(t, /<script src="\/assets\/insurance\.js[^"]*" defer><\/script>/, p);
@@ -286,7 +288,7 @@ test("the pelvic coverage page: two groups, 12 cards each in order, one picker v
     const card = c.split("</article>")[0];
     assert.match(card, /<p class="ins-for">(Pelvic vein embolization|Iliac vein stenting[^<]*)<\/p>/, "card names its treatment");
     assert.match(card, /<details class="ins-more"><summary><span class="ins-chip [^"]+"><svg/, "chip in the summary");
-    assert.match(card.split("</summary>")[1], /Checked [A-Z][a-z]+ \d{1,2}, 2026/, "date in the details");
+    assert.match(card.split("</summary>")[1], DATED, "date in the details");
     assert.match(card, /<p class="ins-meta">.*<a href="https:/, "policy link");
   }
   const sel = t.split('<div class="ins-pick" id="ins-pick" hidden>')[1].split("</select>")[0];
