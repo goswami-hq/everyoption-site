@@ -20,7 +20,9 @@ const city = async (path) => { resetCities(); resetDirectory(); const r = await 
 const doctor = async (path) => { resetDirectory(); const r = await handleDoctor(new Request(`http://localhost${path}`), env); return { status: r.status, html: await r.text() }; };
 const PELVIC = JSON.parse(read("data/pelvic.json"));
 const DIR = JSON.parse(read("data/directory.json")).people;
-const SLUGS = ["new-york-city-area", "washington-dc", "philadelphia-pa", "baltimore-md"];
+// Washington DC, Philadelphia and Baltimore fell under the bar of 8 within 25 miles when the large-system profile-list
+// listings came off (ai-hq job platform-directory-0103, his "Yes except B" 2026-12-10); they return when they reach it.
+const SLUGS = ["new-york-city-area", "chicago-il"];
 const sitemaps = () => readdirSync(SITE).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => read(f)).join("\n");
 
 test("pelvic is one more procedure, plain words, public since launch day", () => {
@@ -64,7 +66,7 @@ test("home: the condition card opens the finder with its count, and the ZIP drop
   assert.doesNotMatch(home, /<li class="t-cpp">(?:(?!<\/li>).)*Doctor list coming/);
 });
 
-test("the first four pelvic city pages stay, by the bar of 8 within 25 miles, each indexed with the 0 confirmed box", async () => {
+test("the pelvic city pages at the bar stay, by the bar of 8 within 25 miles, each indexed with the 0 confirmed box", async () => {
   // The four first pages stay; more cities join as they reach the bar (counts not frozen, his words 2026-11-10).
   for (const s of SLUGS) assert.ok(CITIES.metros.pelvic.some((m) => m.slug === s), s);
   assert.ok(!CITIES.draft.includes("pelvic"));   // public since launch day, 2026-11-18 (his words 13:27 CT)
