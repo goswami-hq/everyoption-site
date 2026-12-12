@@ -162,6 +162,9 @@ def write_module(root, cfg, pages, shell, blurbs, as_of, site):
                         "centers": [{"zip": c["zip"], "label": c["label"], "ll": c["ll"]} for c in m["centers"]]} for m in ms]
                    for k, ms in pages.items()},
         "metro_of": metro_of(cfg, pages, site),
+        # A metro named for a procedure's pages that is under the bar now: its old address sends visitors to the
+        # condition page, not to "page not found" (his "Yes", ai-hq chat 2026-12-10, after PR #49 dropped four).
+        "below_bar": {k: [s for s in cfg["pages"].get(k, []) if s not in {m["slug"] for m in pages.get(k, [])}] for k in pages},
         "notes": city_notes(root),
     }
     with open(os.path.join(root, "lib", "cities-data.mjs"), "w", encoding="utf-8") as fh:

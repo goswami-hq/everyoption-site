@@ -143,6 +143,14 @@ test("the database down or slow: the static list is served", async () => {
   assert.equal(r.status, 200); assert.equal(cards(r.html).length, 27);
 });
 
+test("addresses: a metro named for pages but under the bar now 301s to its condition page (his \"Yes\", ai-hq chat 2026-12-10)", async () => {
+  for (const [p, to] of [["/chronic-pelvic-pain/doctors/washington-dc/", "/chronic-pelvic-pain/"], ["/chronic-pelvic-pain/doctors/philadelphia-pa/", "/chronic-pelvic-pain/"],
+    ["/chronic-pelvic-pain/doctors/baltimore-md/", "/chronic-pelvic-pain/"], ["/knee-arthritis/doctors/philadelphia-pa/", "/knee-arthritis/"], ["/knee-arthritis/doctors/philadelphia-pa", "/knee-arthritis/"]]) {
+    const r = await get(p); assert.equal(r.status, 301, p); assert.equal(r.h.get("Location"), to, p);
+  }
+  for (const [k, list] of Object.entries(CITIES.below_bar)) for (const s of list) assert.ok(!CITIES.metros[k].some((m) => m.slug === s), `${k} ${s} has a page and a redirect`);
+});
+
 test("addresses: unknown slug and a metro under the bar 404; no trailing slash 301; hub 200", async () => {
   for (const p of ["/fibroids/doctors/nowhere/", "/fibroids/doctors/kansas-city-mo/", "/fibroids/doctors/Atlanta-GA/"]) {
     const r = await get(p); assert.equal(r.status, 404, p); assert.match(r.html, /Page not found/);
